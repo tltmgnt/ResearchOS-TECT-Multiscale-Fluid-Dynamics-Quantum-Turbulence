@@ -1,0 +1,40 @@
+# ResearchOS / TECT — Multiscale Fluid Dynamics and Quantum Turbulence
+
+An offline, bounded computational research prototype for fluid properties, viscous decay, multiscale vortex geometry, spectral diagnostics, rheology and quantum phase topology. It separates physical hypotheses from software checks and keeps empirical acceptance explicitly unresolved.
+
+## Quick start
+
+Python 3.11+ and NumPy. No external service or account required.
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+python -m unittest discover -s tests -v
+tect-fluids run examples/taylor_green.json --output reference-run
+tect-fluids verify reference-run
+tect-fluids run examples/multiscale.json --output multiscale-run
+tect-fluids verify multiscale-run
+```
+
+Open either run's review.html locally for a shell-energy plot and full diagnostics. Each bundle contains config.json, report.json, review.html, manifest.json. Output directories must be new. Replay recomputes every file; Python/NumPy versions and numerical environment matter. Hashes do not establish source authenticity or prevent replacement of the entire bundle. Exit 0 means scoped software checks pass (or replay matches); 1 means a computed check failed; 2 means invalid input, output conflict or replay mismatch.
+
+## Implemented
+
+- Exact periodic 2D incompressible Taylor–Green decaying velocity field and analytic energy/dissipation checks.
+- Prescribed multiscale divergence-free streamfunction snapshot with vorticity, enstrophy, energy and a discrete shell spectrum.
+- Parseval, divergence and spectral closure diagnostics.
+- Vorticity excursion box occupancy across grid scales; separate finite Sierpinski carpet fixture.
+- Dimensionless Newtonian and Carreau shear-thinning constitutive curves.
+- Discrete phase winding on synthetic loops; no quantum dynamical claim.
+- Versioned local research reports, deterministic replay, evidence limitations and CI.
+
+## Scientific boundaries
+
+No observed inertial-range cascade, spectral flux, multifractal exponent or physical infinite fractal is claimed. A static multiscale spectrum does not demonstrate nonlinear transfer. The analytic 2D vortex solution is not 3D turbulence. A phase-loop winding is not evidence of superfluidity. Quantum fluids and highly viscous fluids are distinct physical regimes; adding kinetic energy does not make water a superfluid. The package does not model extreme compressible/reactive flow, molecular dynamics, or equipment. All quantities in the fixtures are nondimensional.
+
+ResearchOS status is a local evidence record, not a connected shared runtime, not external reproduction, and not a certification.
+
+[Methods and scope](docs/METHODS.md) · [ResearchOS integration](docs/INTEGRATION.md)
+
+Apache-2.0; original LICENSE retained.
