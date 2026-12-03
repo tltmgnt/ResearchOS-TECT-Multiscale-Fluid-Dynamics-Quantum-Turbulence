@@ -54,3 +54,7 @@ The [geometry workflow](docs/FLUID_GEOMETRY.md) adds orthonormal Haar energy ban
 ## Time-dependent classical fluid reference
 
 The [evolution workflow](docs/FLUID_EVOLUTION.md) advances a bounded 2D periodic incompressible Newtonian model using dealiased Fourier derivatives and RK4, with energy/enstrophy balance and discrete shell transfer diagnostics. Run `python -m tect_fluids.evolution run examples/evolution_taylor_green.json --output evolution-run` and `python -m tect_fluids.evolution verify evolution-run`. No 3D or physical turbulence validation is claimed.
+
+## Non-Newtonian and linear viscoelastic references
+
+The [rheology workflow](docs/FLUID_RHEOLOGY.md) compares Newtonian and Carreau-form constitutive responses, exact homogeneous Maxwell stress histories, oscillatory moduli and energy budgets. Run `python -m tect_fluids.rheology run examples/rheology_reference.json --output rheology-run` and `python -m tect_fluids.rheology verify rheology-run`. It is not a spatial non-Newtonian CFD solver or calibrated material model.

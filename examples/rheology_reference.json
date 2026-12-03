@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "newtonian_viscosity": 2,
+  "carreau": {
+    "eta_zero": 4,
+    "eta_infinity": 0.5,
+    "time_scale": 2,
+    "index": 0.5
+  },
+  "maxwell": {
+    "solvent_viscosity": 0.2,
+    "polymer_viscosity": 1,
+    "relaxation_time": 0.5
+  },
+  "shear_rates": [
+    -0.5,
+    -0.1,
+    0,
+    0.1,
+    0.5
+  ],
+  "frequencies": [
+    0.1,
+    0.5,
+    1,
+    2,
+    5
+  ],
+  "segments": [
+    {
+      "duration": 1,
+      "shear_rate": 0.2
+    },
+    {
+      "duration": 2,
+      "shear_rate": 0
+    },
+    {
+      "duration": 1,
+      "shear_rate": -0.2
+    },
+    {
+      "duration": 2,
+      "shear_rate": 0
+    }
+  ]
+}
