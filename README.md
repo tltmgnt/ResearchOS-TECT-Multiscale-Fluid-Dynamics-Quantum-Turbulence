@@ -58,3 +58,7 @@ The [evolution workflow](docs/FLUID_EVOLUTION.md) advances a bounded 2D periodic
 ## Non-Newtonian and linear viscoelastic references
 
 The [rheology workflow](docs/FLUID_RHEOLOGY.md) compares Newtonian and Carreau-form constitutive responses, exact homogeneous Maxwell stress histories, oscillatory moduli and energy budgets. Run `python -m tect_fluids.rheology run examples/rheology_reference.json --output rheology-run` and `python -m tect_fluids.rheology verify rheology-run`. It is not a spatial non-Newtonian CFD solver or calibrated material model.
+
+## Quantum-fluid reference evolution
+
+The [quantum workflow](docs/QUANTUM_FLUID.md) implements a bounded periodic defocusing Gross–Pitaevskii reference with split-step evolution, norm and energy diagnostics, and sampled signed phase winding. Run `python -m tect_fluids.quantum run examples/quantum_vortex_quartet.json --output quantum-vortex-run` and `python -m tect_fluids.quantum verify quantum-vortex-run`. No physical quantum turbulence or material calibration is claimed.

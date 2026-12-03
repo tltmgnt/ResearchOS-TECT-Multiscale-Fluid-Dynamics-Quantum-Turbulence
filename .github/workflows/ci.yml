@@ -29,3 +29,7 @@ jobs:
       - run: python -m tect_fluids.evolution verify interacting-run
       - run: python -m tect_fluids.rheology run examples/rheology_reference.json --output rheology-run
       - run: python -m tect_fluids.rheology verify rheology-run
+      - run: python -m tect_fluids.quantum run examples/quantum_plane_wave.json --output quantum-plane-run
+      - run: python -m tect_fluids.quantum verify quantum-plane-run
+      - run: python -m tect_fluids.quantum run examples/quantum_vortex_quartet.json --output quantum-vortex-run
+      - run: python -m tect_fluids.quantum verify quantum-vortex-run
