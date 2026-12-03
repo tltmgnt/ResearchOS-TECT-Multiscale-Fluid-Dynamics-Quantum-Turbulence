@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "initial_field": "vortex_quartet",
+  "grid": 32,
+  "coupling": 0.5,
+  "dt": 0.0025,
+  "steps": 40,
+  "sample_every": 10
+}
