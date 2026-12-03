@@ -23,3 +23,7 @@ jobs:
       - run: python -m tect_fluids.measurements verify measurement-run
       - run: python -m tect_fluids.geometry analyze examples/geometry_rotation.json --output geometry-run
       - run: python -m tect_fluids.geometry verify geometry-run
+      - run: python -m tect_fluids.evolution run examples/evolution_taylor_green.json --output evolution-run
+      - run: python -m tect_fluids.evolution verify evolution-run
+      - run: python -m tect_fluids.evolution run examples/evolution_interacting.json --output interacting-run
+      - run: python -m tect_fluids.evolution verify interacting-run
