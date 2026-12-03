@@ -50,3 +50,7 @@ The [measurement workflow](docs/MEASUREMENT_METHODS.md) analyzes processed SI ve
 ## Finite-scale fluid geometry
 
 The [geometry workflow](docs/FLUID_GEOMETRY.md) adds orthonormal Haar energy bands, planar swirl excursions, connected components, box occupancy, finite-scale Renyi entropies and directional increment moments. Run `python -m tect_fluids.geometry analyze examples/geometry_rotation.json --output geometry-run` and `python -m tect_fluids.geometry verify geometry-run`. No fractal dimension or spectral flux is inferred.
+
+## Time-dependent classical fluid reference
+
+The [evolution workflow](docs/FLUID_EVOLUTION.md) advances a bounded 2D periodic incompressible Newtonian model using dealiased Fourier derivatives and RK4, with energy/enstrophy balance and discrete shell transfer diagnostics. Run `python -m tect_fluids.evolution run examples/evolution_taylor_green.json --output evolution-run` and `python -m tect_fluids.evolution verify evolution-run`. No 3D or physical turbulence validation is claimed.

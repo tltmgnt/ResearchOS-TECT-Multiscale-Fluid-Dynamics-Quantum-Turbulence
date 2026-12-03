@@ -1,0 +1,1 @@
+{"schema_version":1,"initial_field":"interacting_modes","grid":32,"viscosity":0.05,"dt":0.005,"steps":80,"sample_every":20}
