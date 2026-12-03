@@ -149,7 +149,10 @@ def bundle(data):
     page=('<!doctype html><html lang="en"><meta charset="utf-8"><title>Fluid measurements</title>'
           '<h1>Planar fluid measurement review</h1><p>Declared or synthetic data; empirical validity not established.</p>'
           '<pre style="white-space:pre-wrap">'+html.escape(json_bytes(report).decode())+'</pre></html>').encode()
-    files={"measurements.json":json_bytes(data),"report.json":json_bytes(report),"review.html":page}
+    canonical=json_bytes(data)
+    if len(canonical)>MAX_BYTES:
+        raise ValueError("canonical measurement exceeds 8 MiB replay limit")
+    files={"measurements.json":canonical,"report.json":json_bytes(report),"review.html":page}
     files["manifest.json"]=json_bytes({"sha256":{k:digest(v) for k,v in files.items()},
                                      "scope":"replay consistency, not source authenticity"})
     return files
