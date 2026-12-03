@@ -38,3 +38,7 @@ ResearchOS status is a local evidence record, not a connected shared runtime, no
 [Methods and scope](docs/METHODS.md) · [ResearchOS integration](docs/INTEGRATION.md)
 
 Apache-2.0; original LICENSE retained.
+
+## REMETHEON exact mathematical verification (optional)
+
+The [pinned integration guide](docs/REMETHEON_BRIDGE.md) describes the actual upstream Fourier–Galerkin cross-check and EFO fluid measurement records. This uses a shared synthetic reference and does not confer empirical validation or release acceptance.
