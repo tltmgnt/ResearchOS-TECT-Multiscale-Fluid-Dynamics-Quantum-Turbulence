@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tect-multiscale-fluids"
+version = "0.1.0"
+description = "Bounded fluid physics and multiscale evidence research"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3"]
+
+[project.scripts]
+tect-fluids = "tect_fluids.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tect_fluids*"]
