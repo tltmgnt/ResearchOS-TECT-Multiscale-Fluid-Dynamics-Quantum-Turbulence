@@ -42,3 +42,7 @@ Apache-2.0; original LICENSE retained.
 ## REMETHEON exact mathematical verification (optional)
 
 The [pinned integration guide](docs/REMETHEON_BRIDGE.md) describes the actual upstream Fourier–Galerkin cross-check and EFO fluid measurement records. This uses a shared synthetic reference and does not confer empirical validation or release acceptance.
+
+## Planar fluid measurement analysis
+
+The [measurement workflow](docs/MEASUREMENT_METHODS.md) analyzes processed SI velocity fields, planar derivatives, declared uncertainty bounds and directional structure functions. Run `python -m tect_fluids.measurements analyze examples/planar_velocimetry.json --output measurement-run` and `python -m tect_fluids.measurements verify measurement-run`. The example is synthetic; physical validity is not inferred.
