@@ -19,3 +19,5 @@ jobs:
       - run: tect-fluids verify reference-run
       - run: tect-fluids run examples/multiscale.json --output multiscale-run
       - run: tect-fluids verify multiscale-run
+      - run: python -m tect_fluids.measurements analyze examples/planar_velocimetry.json --output measurement-run
+      - run: python -m tect_fluids.measurements verify measurement-run
