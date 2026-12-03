@@ -1,0 +1,27 @@
+name: Pinned REMETHEON fluid integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  exact-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v4
+        with:
+          repository: tltmgnt/REMETHEON-AI
+          ref: eec518c3842d8a45faf859582ef0e90500900704
+          path: upstream-remetheon
+          persist-credentials: false
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -p 'test_remetheon_bridge.py' -v
+        env:
+          REMETHEON_CHECKOUT: ${{ github.workspace }}/upstream-remetheon
+      - run: python -m tect_fluids.remetheon_bridge --checkout upstream-remetheon --measurement examples/piv_observation.json --output bridge-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fluid-exact-reference
+          path: bridge-report.json
