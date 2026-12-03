@@ -46,3 +46,7 @@ The [pinned integration guide](docs/REMETHEON_BRIDGE.md) describes the actual up
 ## Planar fluid measurement analysis
 
 The [measurement workflow](docs/MEASUREMENT_METHODS.md) analyzes processed SI velocity fields, planar derivatives, declared uncertainty bounds and directional structure functions. Run `python -m tect_fluids.measurements analyze examples/planar_velocimetry.json --output measurement-run` and `python -m tect_fluids.measurements verify measurement-run`. The example is synthetic; physical validity is not inferred.
+
+## Finite-scale fluid geometry
+
+The [geometry workflow](docs/FLUID_GEOMETRY.md) adds orthonormal Haar energy bands, planar swirl excursions, connected components, box occupancy, finite-scale Renyi entropies and directional increment moments. Run `python -m tect_fluids.geometry analyze examples/geometry_rotation.json --output geometry-run` and `python -m tect_fluids.geometry verify geometry-run`. No fractal dimension or spectral flux is inferred.
