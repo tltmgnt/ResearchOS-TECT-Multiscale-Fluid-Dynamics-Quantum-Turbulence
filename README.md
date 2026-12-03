@@ -62,3 +62,7 @@ The [rheology workflow](docs/FLUID_RHEOLOGY.md) compares Newtonian and Carreau-f
 ## Quantum-fluid reference evolution
 
 The [quantum workflow](docs/QUANTUM_FLUID.md) implements a bounded periodic defocusing Gross–Pitaevskii reference with split-step evolution, norm and energy diagnostics, and sampled signed phase winding. Run `python -m tect_fluids.quantum run examples/quantum_vortex_quartet.json --output quantum-vortex-run` and `python -m tect_fluids.quantum verify quantum-vortex-run`. No physical quantum turbulence or material calibration is claimed.
+
+## Unified fluid reference study and governance
+
+The [unified study guide](docs/UNIFIED_STUDY.md) connects all eight scoped reference analyses to actual pinned REMETHEON and canonical ResearchOS/TECT replay. Claims remain UNVERIFIED; the workflow does not establish empirical validation or physical coupling across models.

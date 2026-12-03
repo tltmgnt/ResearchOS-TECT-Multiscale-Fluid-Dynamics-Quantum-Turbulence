@@ -1,0 +1,35 @@
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from tect_fluids.study import load_inputs, execute, write, verify, CASES
+
+EXAMPLES=Path(__file__).resolve().parents[1]/"examples"
+
+class StudyTests(unittest.TestCase):
+    def test_input_inventory(self):
+        d=load_inputs(EXAMPLES)
+        self.assertEqual(set(d),set(CASES))
+        self.assertEqual(d["geometry"]["data_kind"],"synthetic")
+        d["geometry"]["data_kind"]="declared_measurement"
+        with self.assertRaises(ValueError):execute(d,None,None)
+    @unittest.skipUnless(os.environ.get("REMETHEON_CHECKOUT") and os.environ.get("RESEARCHOS_CHECKOUT"),"optional dual upstream integration")
+    def test_actual_upstreams(self):
+        r=os.environ["REMETHEON_CHECKOUT"];c=os.environ["RESEARCHOS_CHECKOUT"]
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/"bundle"
+            s=write(load_inputs(EXAMPLES),r,c,out)
+            self.assertTrue(s["all_available_software_checks_passed"])
+            self.assertTrue(s["tect_runtime_connected"])
+            self.assertTrue(s["tect_replay_matches"])
+            self.assertEqual(len(s["cases"]),8)
+            self.assertEqual(s["cases"]["measurement"]["software_status"],"NOT_ASSESSED")
+            self.assertFalse(s["empirical_validation"])
+            import json
+            g=json.loads((out/"tect.json").read_text())
+            self.assertEqual(len(g["report"]["state"]["claims"]),8)
+            self.assertTrue(all(v["state"]=="UNVERIFIED" for v in g["report"]["state"]["claims"].values()))
+            self.assertTrue(all(v["result"]=="UNCERTAIN" and v["weight"]==0 for v in g["report"]["state"]["evidence"].values()))
+            self.assertTrue(verify(out,r,c))
+            (out/"summary.json").write_text("{}")
+            self.assertFalse(verify(out,r,c))
