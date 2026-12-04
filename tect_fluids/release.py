@@ -76,7 +76,7 @@ def main(argv=None):
         out=Path(a.output);out.mkdir(exist_ok=False)
         (out/"qualification.json").write_bytes(raw)
         (out/"manifest.json").write_bytes(json_bytes({"sha256":{"qualification.json":digest(raw)},"scope":"local fingerprint only"}))
-        print(json.dumps({"qualification_checks_passed":r["qualification_checks_passed"],"publication_approved":False,"empirical_validation":False}))
+        print(json.dumps({"qualification_checks_passed":r["qualification_checks_passed"],"checks":r["checks"],"publication_approved":False,"empirical_validation":False}))
         return 0 if r["qualification_checks_passed"] else 1
     except (ValueError,OSError,TypeError,KeyError,ArithmeticError,RecursionError,subprocess.SubprocessError) as exc:
         print(str(exc),file=sys.stderr);return 2
