@@ -114,3 +114,7 @@ The [coupled rheology guide](docs/COUPLED_RHEOLOGY.md) describes bounded periodi
 ## Phase XIX — thermally coupled two-fluid reference
 
 The [thermal two-fluid guide](docs/THERMAL_TWO_FLUID.md) describes an illustrative temperature-dependent density closure, spatial shear modes, dissipative heating and entropy production. Unified study schema v10 contains seventeen cases. No calibrated helium equation of state, vortex-dependent friction or empirical validation is claimed.
+
+## Phase XX — adaptive multiscale computation
+
+The [adaptive guide](docs/ADAPTIVE_MULTISCALE.md) describes global Fourier-grid promotion, RK4 step doubling, local temporal error control, outer-band enstrophy indicators and work proxies. Unified schema v11 contains eighteen cases. No local adaptive mesh, global error guarantee or measured speedup is claimed.
