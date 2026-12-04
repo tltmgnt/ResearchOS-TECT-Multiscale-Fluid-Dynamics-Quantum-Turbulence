@@ -5,6 +5,7 @@ import unittest
 from tect_fluids.study import load_inputs, execute, write, verify, CASES
 from tect_fluids.evidence_view import inspect_bundle
 from tect_fluids.reproduction import audit
+from tect_fluids import campaign
 
 EXAMPLES=Path(__file__).resolve().parents[1]/"examples"
 
@@ -52,5 +53,14 @@ class StudyTests(unittest.TestCase):
             self.assertEqual(len(reproduction["metrics"]),19)
             self.assertEqual(len(reproduction["not_assessed_cases"]),14)
             self.assertFalse(reproduction["independent_reproduction"])
+            result=campaign.audit(out)
+            self.assertTrue(result["all_selected_metrics_match"],result["metrics"])
+            self.assertEqual(len(result["metrics"]),47)
+            self.assertEqual(sum(c["selected_audit_status"]=="PASS" for c in result["cases"]),11)
+            self.assertEqual(sum(c["selected_audit_status"]=="NOT_ASSESSED" for c in result["cases"]),7)
+            self.assertEqual(len(campaign.protocol(result)["metric_requirements"]),39)
+            self.assertFalse(result["independent_reproduction"])
+            self.assertFalse(result["empirical_validation"])
             (out/"summary.json").write_text("{}")
+            with self.assertRaises(ValueError):campaign.audit(out)
             self.assertFalse(verify(out,r,c))
