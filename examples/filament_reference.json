@@ -1,0 +1,9 @@
+{
+  "initial_geometry": "hopf_link",
+  "nodes": 64,
+  "core_radius": 0.15,
+  "circulation": 1,
+  "dt": 0.005,
+  "steps": 12,
+  "sample_every": 4
+}
