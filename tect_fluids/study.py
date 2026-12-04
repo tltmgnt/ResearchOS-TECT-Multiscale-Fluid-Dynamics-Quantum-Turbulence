@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from . import models, measurements, geometry, evolution, rheology, quantum, spatial
+from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks
 from .cli import json_bytes, digest, load_config
 from .remetheon_bridge import crosscheck, UPSTREAM
 
@@ -20,7 +20,8 @@ CASES={
     "rheology":"rheology_reference.json",
     "quantum":"quantum_vortex_quartet.json",
     "efo":"piv_observation.json",
-    "spatial":"spatial_multiscale.json"}
+    "spatial":"spatial_multiscale.json",
+    "benchmark":"benchmark_rotation.json"}
 SCOPES={
     "classical":"Analytic viscous reference consistency",
     "multiscale":"Prescribed velocity field spectral consistency",
@@ -30,7 +31,8 @@ SCOPES={
     "rheology":"Homogeneous constitutive and stress-history checks",
     "quantum":"Bounded conservative mean-field checks",
     "remetheon":"Exact reference comparison and declared observation replay",
-    "spatial":"Periodic 3D reference field and finite voxel topology"}
+    "spatial":"Periodic 3D reference field and finite voxel topology",
+    "benchmark":"Synthetic dataset ingestion and declared affine comparison"}
 
 def core_checkout(path):
     root=Path(path).resolve()
@@ -68,7 +70,7 @@ print(json.dumps({"scenario":scenario,"ledger":c.ledger,"report":report,
 
 def load_inputs(directory):
     root=Path(directory)
-    return {key:(measurements.load(root/name) if key in ("measurement","geometry")
+    return {key:(measurements.load(root/name) if key in ("measurement","geometry","benchmark")
                  else load_config(root/name)) for key,name in CASES.items()}
 
 def execute(inputs,remetheon,core):
@@ -78,6 +80,8 @@ def execute(inputs,remetheon,core):
         raise ValueError("reference study accepts only explicitly synthetic measurement fixtures")
     if not inputs["efo"].get("source_id","").startswith("synthetic:"):
         raise ValueError("reference study requires synthetic EFO label")
+    if inputs["benchmark"].get("manifest",{}).get("data_kind")!="synthetic":
+        raise ValueError("reference study requires synthetic benchmark fixture")
     reports={
         "classical":models.analyze(inputs["classical"]),
         "multiscale":models.analyze(inputs["multiscale"]),
@@ -87,7 +91,8 @@ def execute(inputs,remetheon,core):
         "rheology":rheology.analyze(inputs["rheology"]),
         "quantum":quantum.evolve(inputs["quantum"]),
         "remetheon":crosscheck(remetheon,inputs["efo"]),
-        "spatial":spatial.analyze(inputs["spatial"])}
+        "spatial":spatial.analyze(inputs["spatial"]),
+        "benchmark":benchmarks.analyze(inputs["benchmark"])}
     # Processing without a model check is not promoted to a pass.
     summaries={}
     for key,r in reports.items():
@@ -116,7 +121,7 @@ def execute(inputs,remetheon,core):
     p=subprocess.run([sys.executable,"-I","-c",WORKER,str(root)],input=json.dumps({"operations":operations}),
                      capture_output=True,text=True,check=True,timeout=30)
     governance=json.loads(p.stdout)
-    summary={"schema_version":2,"cases":summaries,"remetheon_revision":UPSTREAM,
+    summary={"schema_version":3,"cases":summaries,"remetheon_revision":UPSTREAM,
              "researchos_revision":CORE_REVISION,"tect_runtime_connected":True,
              "tect_replay_matches":governance["replay_matches"],
              "all_available_software_checks_passed":all(s["software_status"]!="FAIL" for s in summaries.values()),
