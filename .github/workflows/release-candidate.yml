@@ -1,0 +1,65 @@
+name: Research release candidate packaging
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  distributions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements/build-reference.txt
+      - run: python -m build --no-isolation --sdist --wheel
+      - name: Rebuild from source distribution
+        run: |
+          mkdir -p "$RUNNER_TEMP/rc-source" "$RUNNER_TEMP/rc-rebuilt"
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/rc-source"
+          src=$(find "$RUNNER_TEMP/rc-source" -mindepth 1 -maxdepth 1 -type d -print -quit)
+          test -f "$src/examples/taylor_green.json"
+          test -f "$src/docs/RELEASE_CANDIDATE.md"
+          test -f "$src/LICENSE"
+          test -f "$src/SECURITY.md"
+          python -m build --no-isolation --wheel --outdir "$RUNNER_TEMP/rc-rebuilt" "$src"
+      - name: Install and smoke-test both wheels outside checkout
+        shell: bash
+        run: |
+          python -m pip download --only-binary=:all: --no-deps -r requirements/reference-py311-312.txt -d "$RUNNER_TEMP/rc-deps"
+          for kind in original rebuilt; do
+            if [ "$kind" = original ]; then wheel=$(realpath dist/*.whl); else wheel=$(realpath "$RUNNER_TEMP"/rc-rebuilt/*.whl); fi
+            venv="$RUNNER_TEMP/rc-$kind-venv"
+            python -m venv "$venv"
+            "$venv/bin/python" -m pip install --no-index --find-links "$RUNNER_TEMP/rc-deps" -c requirements/reference-py311-312.txt "$wheel"
+            "$venv/bin/python" -m pip check
+            mkdir -p "$RUNNER_TEMP/rc-$kind-smoke"
+            (
+              cd "$RUNNER_TEMP/rc-$kind-smoke"
+              "$venv/bin/python" -I -c 'from tect_fluids.release import installed; r=installed(); assert r["version_consistent"] and r["candidate_version"] and r["reference_dependency_profile"]; assert len(r["assets"])==4'
+              "$venv/bin/tect-fluids-release" environment > environment.json
+              "$venv/bin/tect-fluids" run "$GITHUB_WORKSPACE/examples/taylor_green.json" --output reference-run
+              "$venv/bin/tect-fluids" verify reference-run
+              "$venv/bin/tect-fluid-lab" --help
+              "$venv/bin/python" -I -c 'from tect_fluids.workspace import catalog,analyze_request; import sys; r=analyze_request({"case":"classical"},catalog(sys.argv[1])); assert r["software_status"]=="PASS" and not r["empirical_validation"]' "$GITHUB_WORKSPACE/examples"
+            )
+          done
+      - name: Record distribution fingerprints
+        run: |
+          (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS)
+          cp "$RUNNER_TEMP/rc-original-smoke/environment.json" dist/installed-environment.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-rc-py${{ matrix.python }}
+          path: dist/
+          if-no-files-found: error

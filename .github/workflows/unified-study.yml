@@ -5,6 +5,10 @@ permissions:
 jobs:
   study:
     runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,25 +26,16 @@ jobs:
           ref: f0a0f42d09b532ae797e0497d8e089f21f7cb2cd
           path: upstream-researchos
           persist-credentials: false
-      - run: python -m pip install .
+      - run: python -m pip install -c requirements/reference-py311-312.txt .
       - run: python -m unittest discover -s tests -p 'test_study.py' -v
         env:
           REMETHEON_CHECKOUT: ${{ github.workspace }}/upstream-remetheon
           RESEARCHOS_CHECKOUT: ${{ github.workspace }}/upstream-researchos
       - run: python -m tect_fluids.study --remetheon upstream-remetheon --researchos upstream-researchos run --examples examples --output unified-run
-      - run: python -m tect_fluids.study --remetheon upstream-remetheon --researchos upstream-researchos verify unified-run
       - run: python -m tect_fluids.reproduction unified-run --output reproduction-audit
       - run: python -m tect_fluids.ensemble run examples/ensemble_reference.json --output ensemble-run
-        env:
-          OMP_NUM_THREADS: '1'
-          OPENBLAS_NUM_THREADS: '1'
-          MKL_NUM_THREADS: '1'
-      - run: python -m tect_fluids.ensemble verify ensemble-run
-        env:
-          OMP_NUM_THREADS: '1'
-          OPENBLAS_NUM_THREADS: '1'
-          MKL_NUM_THREADS: '1'
       - run: python -m tect_fluids.campaign unified-run --output campaign-run
+      - run: python -m tect_fluids.release qualify --study unified-run --ensemble ensemble-run --remetheon upstream-remetheon --researchos upstream-researchos --output qualification-run
       - uses: actions/upload-artifact@v4
         with:
           name: unified-fluid-reference-study
@@ -49,3 +44,4 @@ jobs:
             reproduction-audit
             ensemble-run
             campaign-run
+            qualification-run

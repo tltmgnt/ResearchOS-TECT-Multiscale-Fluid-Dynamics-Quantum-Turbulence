@@ -1,0 +1,6 @@
+# Selected build tool versions for the candidate CI profile.
+setuptools==80.9.0
+wheel==0.45.1
+build==1.2.2.post1
+packaging==25.0
+pyproject-hooks==1.2.0

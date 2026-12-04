@@ -4,7 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tect-multiscale-fluids"
-version = "0.1.0"
+dynamic = ["version"]
+readme = "README.md"
+license = {file = "LICENSE"}
 description = "Bounded fluid physics and multiscale evidence research"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26,<3"]
@@ -12,6 +14,10 @@ dependencies = ["numpy>=1.26,<3"]
 [project.scripts]
 tect-fluids = "tect_fluids.cli:main"
 tect-fluid-lab = "tect_fluids.workspace:main"
+tect-fluids-release = "tect_fluids.release:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "tect_fluids.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["tect_fluids*"]

@@ -4,6 +4,7 @@ import copy
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from importlib.resources import files
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments, coupled_rheology, thermal_two_fluid, adaptive
@@ -152,6 +153,8 @@ def handler(fixtures,evidence=None):
             "/volume.js":("volume.js","text/javascript; charset=utf-8"),
             "/style.css":("style.css","text/css; charset=utf-8")}
     class Handler(BaseHTTPRequestHandler):
+        server_version="TECT-Fluid-Lab"
+        sys_version=""
         def setup(self):
             super().setup();self.connection.settimeout(10)
         def log_message(self,*args):pass
@@ -160,6 +163,8 @@ def handler(fixtures,evidence=None):
             self.send_header("Content-Type",mime)
             self.send_header("Content-Length",str(len(body)))
             self.send_header("Cache-Control","no-store")
+            self.send_header("Connection","close")
+            self.close_connection=True
             self.send_header("X-Content-Type-Options","nosniff")
             self.send_header("Referrer-Policy","no-referrer")
             self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
@@ -180,10 +185,12 @@ def handler(fixtures,evidence=None):
             if not self.allowed() or self.headers.get_all("Origin")!=["http://127.0.0.1:"+str(self.server.server_port)]:
                 self.send(403,b'{"error":"same origin required"}');return
             if self.path!="/api/analyze":self.send(404,b'{"error":"not found"}');return
-            if self.headers.get("Content-Type")!="application/json" or self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length") or [])!=1:
+            if self.headers.get_all("Content-Type")!=["application/json"] or self.headers.get_all("Transfer-Encoding") or self.headers.get_all("Expect") or len(self.headers.get_all("Content-Length") or [])!=1:
                 self.send(415,b'{"error":"JSON with content length required"}');return
             try:
-                n=int(self.headers["Content-Length"])
+                length=self.headers["Content-Length"]
+                if not re.fullmatch(r"[0-9]{1,10}",length):raise ValueError("invalid content length")
+                n=int(length)
                 if not 0<n<=measurements.MAX_BYTES:raise ValueError("request size outside limit")
                 raw=self.rfile.read(n)
                 if len(raw)!=n:raise ValueError("truncated request")

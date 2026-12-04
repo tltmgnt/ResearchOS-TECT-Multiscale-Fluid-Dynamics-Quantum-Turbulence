@@ -134,3 +134,7 @@ The [volumetric visualization guide](docs/VOLUMETRIC_VISUALIZATION.md) describes
 ## Phase XXIV — scientific validation campaign framework
 
 The [validation campaign guide](docs/VALIDATION_CAMPAIGN.md) extends selected mathematical auditing, separates analytic references from reported-balance identities, and provides baseline-bound external review intake. Independent reproduction, measured-data acquisition, authenticated review and empirical acceptance remain outstanding; the unified synthetic study and original reproduction protocol remain unchanged.
+
+## Phase XXV — integrated research release candidate
+
+Version `0.2.0rc1` is a proposed release candidate, not a published or production-approved release. See [release engineering and qualification](docs/RELEASE_CANDIDATE.md), [security boundaries](SECURITY.md) and [changelog](CHANGELOG.md). The selected Python 3.11/3.12 reference profile uses pinned NumPy and build tool versions. CI builds wheel and sdist, tests installed artifacts and generates a separate integrated qualification report. The unified 18-case study and all UNVERIFIED scientific claim states remain unchanged. Actual experimental acquisition and independent scientific review remain outstanding.
