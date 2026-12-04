@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from . import models, measurements, geometry, evolution, rheology, quantum
+from . import models, measurements, geometry, evolution, rheology, quantum, spatial
 from .cli import json_bytes, digest, load_config
 from .remetheon_bridge import crosscheck, UPSTREAM
 
@@ -19,7 +19,8 @@ CASES={
     "evolution":"evolution_interacting.json",
     "rheology":"rheology_reference.json",
     "quantum":"quantum_vortex_quartet.json",
-    "efo":"piv_observation.json"}
+    "efo":"piv_observation.json",
+    "spatial":"spatial_multiscale.json"}
 SCOPES={
     "classical":"Analytic viscous reference consistency",
     "multiscale":"Prescribed velocity field spectral consistency",
@@ -28,7 +29,8 @@ SCOPES={
     "evolution":"Bounded periodic time evolution",
     "rheology":"Homogeneous constitutive and stress-history checks",
     "quantum":"Bounded conservative mean-field checks",
-    "remetheon":"Exact reference comparison and declared observation replay"}
+    "remetheon":"Exact reference comparison and declared observation replay",
+    "spatial":"Periodic 3D reference field and finite voxel topology"}
 
 def core_checkout(path):
     root=Path(path).resolve()
@@ -84,7 +86,8 @@ def execute(inputs,remetheon,core):
         "evolution":evolution.evolve(inputs["evolution"]),
         "rheology":rheology.analyze(inputs["rheology"]),
         "quantum":quantum.evolve(inputs["quantum"]),
-        "remetheon":crosscheck(remetheon,inputs["efo"])}
+        "remetheon":crosscheck(remetheon,inputs["efo"]),
+        "spatial":spatial.analyze(inputs["spatial"])}
     # Processing without a model check is not promoted to a pass.
     summaries={}
     for key,r in reports.items():
@@ -113,7 +116,7 @@ def execute(inputs,remetheon,core):
     p=subprocess.run([sys.executable,"-I","-c",WORKER,str(root)],input=json.dumps({"operations":operations}),
                      capture_output=True,text=True,check=True,timeout=30)
     governance=json.loads(p.stdout)
-    summary={"schema_version":1,"cases":summaries,"remetheon_revision":UPSTREAM,
+    summary={"schema_version":2,"cases":summaries,"remetheon_revision":UPSTREAM,
              "researchos_revision":CORE_REVISION,"tect_runtime_connected":True,
              "tect_replay_matches":governance["replay_matches"],
              "all_available_software_checks_passed":all(s["software_status"]!="FAIL" for s in summaries.values()),

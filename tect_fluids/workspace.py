@@ -6,7 +6,7 @@ from importlib.resources import files
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
-from . import models, measurements, geometry, evolution, rheology, quantum
+from . import models, measurements, geometry, evolution, rheology, quantum, spatial
 from .cli import json_bytes, load_config, reject_duplicates, reject_constant, digest
 
 CASES={
@@ -17,7 +17,8 @@ CASES={
     "evolution":("Classical time evolution","evolution_interacting.json",evolution.evolve),
     "rheology":("Non-Newtonian and viscoelastic fluids","rheology_reference.json",rheology.analyze),
     "quantum":("Quantum vortex reference","quantum_vortex_quartet.json",quantum.evolve),
-    "plane_wave":("Quantum plane wave","quantum_plane_wave.json",quantum.evolve)}
+    "plane_wave":("Quantum plane wave","quantum_plane_wave.json",quantum.evolve),
+    "spatial":("3D spatial multiscale reference","spatial_multiscale.json",spatial.analyze)}
 
 def catalog(root):
     root=Path(root)
@@ -31,6 +32,12 @@ def charts(key,r):
     if key in ("classical","multiscale"):
         return [{"title":"Shell energy distribution","x":"Wavenumber","y":"Dimensionless energy",
                  "series":[series("Energy",r["diagnostics"]["spectrum"],"k","energy")]}]
+    if key=="spatial":
+        d=r["diagnostics"]
+        return [{"title":"3D shell energy distribution","x":"Wavenumber","y":"Dimensionless energy",
+                 "series":[series("Energy",d["spectrum"],"k","energy")]},
+                {"title":"Q excursion topology","x":"Fraction of peak","y":"Face components",
+                 "series":[series("Components",d["q_excursions"],"fraction_of_peak","face_components")]}]
     if key=="measurement":
         return [{"title":"Directional velocity structure functions — first snapshot","x":"Separation (m)","y":"Squared speed (m²/s²)",
                  "series":[series(d,[x for x in r["frames"][0]["structure_functions"] if x["direction"]==d],"separation_m","total_m2_s2") for d in ("x","y")]}]
