@@ -36,3 +36,5 @@ Phase XVIII adds a sixteenth local option with kinetic and elastic energies, exc
 Phase XIX adds a seventeenth local analysis option with reduced temperature, density fractions, kinetic/thermal energy and entropy charts. These are dimensionless synthetic model outputs, not calibrated measurements.
 
 Phase XX adds an eighteenth local analysis option with grid resolution, accepted timestep, estimated local error, outer-band enstrophy fraction and kinetic energy charts.
+
+Phase XXIII adds time-dependent scalar isosurface and slice previews for fixed/adaptive 3D evolution, and stored filament centerline playback. See [volumetric visualization](VOLUMETRIC_VISUALIZATION.md). The workspace response schema v2 separates sampled sequence data from the unchanged scientific report for the evolution cases.

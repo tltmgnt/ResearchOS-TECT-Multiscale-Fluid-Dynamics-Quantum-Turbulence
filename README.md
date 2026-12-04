@@ -126,3 +126,7 @@ The [public experiment guide](docs/PUBLIC_EXPERIMENT_BENCHMARK.md) identifies a 
 ## Phase XXII — parallel simulation ensembles
 
 The [parallel ensemble guide](docs/PARALLEL_ENSEMBLES.md) describes spawned process pools, serial/parallel comparison of numerical reports and final Fourier field digests, measured wall-clock timings, payload size diagnostics and serial replay. No distributed FFT, measured peak memory reduction or guaranteed speedup is claimed. The unified synthetic study remains unchanged.
+
+## Phase XXIII — time-dependent 3D visualization
+
+The [volumetric visualization guide](docs/VOLUMETRIC_VISUALIZATION.md) describes actual accepted-state scalar capture, periodic marching-tetrahedra isosurfaces, synchronized slices and available shell spectra, and filament playback with common sequence bounds. Local workspace schema v2 adds separate visualization hashes. The unified study remains at 18 cases/schema v11. Full browser validation, GPU ray casting and certified surface topology are not established.
