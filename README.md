@@ -94,3 +94,7 @@ The [two-fluid guide](docs/TWO_FLUID_REFERENCE.md) describes linear periodic nor
 ## Phase XIV — advanced local research workspace
 
 Run `tect-fluid-lab --examples examples` to explore thirteen local analysis choices, computed charts, sampled 3D field slices and projected points. Optional `--study-bundle PATH` inspects local bundle fingerprints and recorded claim states without executing upstream code. See [workspace guide](docs/FLUID_WORKSPACE.md). No browser automation, full-volume isosurface rendering or empirical validation is claimed.
+
+## Phase XV — reproduction and validation infrastructure
+
+The [reproduction guide](docs/INDEPENDENT_REPRODUCTION.md) describes a separately implemented 19-metric scalar audit of four reference cases and a fixed external submission protocol. Run `python -m tect_fluids.reproduction unified-run --output reproduction-audit`. This is not independently conducted research or empirical acceptance. All claims remain unverified; the fifteen-phase software roadmap does not certify scientific or production readiness.
