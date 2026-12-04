@@ -118,3 +118,7 @@ The [thermal two-fluid guide](docs/THERMAL_TWO_FLUID.md) describes an illustrati
 ## Phase XX — adaptive multiscale computation
 
 The [adaptive guide](docs/ADAPTIVE_MULTISCALE.md) describes global Fourier-grid promotion, RK4 step doubling, local temporal error control, outer-band enstrophy indicators and work proxies. Unified schema v11 contains eighteen cases. No local adaptive mesh, global error guarantee or measured speedup is claimed.
+
+## Phase XXI — public experiment benchmark workflow
+
+The [public experiment guide](docs/PUBLIC_EXPERIMENT_BENCHMARK.md) identifies a published Dryad PIV/COMSOL dataset and implements an offline, hash-bound paired flow-rate ratio comparison with exact condition matching and reported-spread sensitivity. The [source catalog](examples/public_benchmark_source.json) contains publication metadata and download links, not actual measurements. The raw source downloads could not be verified during implementation; mappings and measured-data execution remain outstanding. No TECT solver validation is claimed.

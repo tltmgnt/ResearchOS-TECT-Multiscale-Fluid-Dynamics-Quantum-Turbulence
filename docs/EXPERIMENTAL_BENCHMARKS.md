@@ -21,3 +21,7 @@ python -m tect_fluids.benchmarks ingest manifest.json measured.csv --output decl
 The example package is fully synthetic and includes an example manifest. For external data, extract/adapt its manifest, declare actual provenance, provide the independently specified reference and calculate the SHA-256 of the original CSV. The ingest command returns exit 0 for a completed comparison even outside the declared limit; inspect comparison_status in the report. Exit 2 means invalid input or replay mismatch.
 
 No actual experimental dataset is distributed or claimed validated. The unified synthetic-only study exercises the fixture and registers a zero-weight UNCERTAIN claim record. External data stays in a separate local bundle; it is not automatically registered as validation evidence. Independent source/license review, calibration traceability, model applicability, uncertainty propagation, reference selection review, and independent reproduction remain required.
+
+## Phase XXI companion
+
+See [public experiment benchmark workflow](PUBLIC_EXPERIMENT_BENCHMARK.md) for a separately scoped comparison of published PIV and numerical midplane flow-rate ratios, with explicit geometry and header mapping and unknown-correlation spread sensitivity. This does not relax the planar vector schema above, and does not add external measurements to the synthetic unified study.
