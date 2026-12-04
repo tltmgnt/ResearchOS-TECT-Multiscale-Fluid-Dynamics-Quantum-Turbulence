@@ -1,4 +1,5 @@
 import json
+import http.client
 from pathlib import Path
 import threading
 import unittest
@@ -56,6 +57,22 @@ class WorkspaceTests(unittest.TestCase):
             self.assertEqual(cm.exception.code,code)
         with self.assertRaises(HTTPError) as cm:urlopen(self.url+"/../README.md")
         self.assertEqual(cm.exception.code,404)
+    def test_strict_request_headers(self):
+        host="127.0.0.1:"+str(self.server.server_port)
+        body=b'{"case":"classical"}'
+        for extra,code in (([("Content-Type","application/json")],415), ([("Transfer-Encoding","identity")],415), ([("Expect","100-continue")],415), ([("Content-Length",str(len(body)))],415)):
+            conn=http.client.HTTPConnection(host,timeout=5)
+            conn.putrequest("POST","/api/analyze")
+            conn.putheader("Origin",self.url)
+            conn.putheader("Content-Type","application/json")
+            conn.putheader("Content-Length",str(len(body)))
+            for key,value in extra:conn.putheader(key,value)
+            conn.endheaders(body)
+            r=conn.getresponse();self.assertEqual(r.status,code)
+            self.assertEqual(r.getheader("Connection"),"close")
+            r.read();conn.close()
+        with urlopen(self.url+"/") as r:
+            self.assertNotIn("Python/",r.headers["Server"])
     def test_measurement(self):
         r=analyze_request({"case":"measurement","measurement":self.fixtures["measurement"]},self.fixtures)
         self.assertEqual(r["software_status"],"NOT_ASSESSED")
