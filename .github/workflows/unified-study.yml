@@ -29,7 +29,10 @@ jobs:
           RESEARCHOS_CHECKOUT: ${{ github.workspace }}/upstream-researchos
       - run: python -m tect_fluids.study --remetheon upstream-remetheon --researchos upstream-researchos run --examples examples --output unified-run
       - run: python -m tect_fluids.study --remetheon upstream-remetheon --researchos upstream-researchos verify unified-run
+      - run: python -m tect_fluids.reproduction unified-run --output reproduction-audit
       - uses: actions/upload-artifact@v4
         with:
           name: unified-fluid-reference-study
-          path: unified-run
+          path: |
+            unified-run
+            reproduction-audit
