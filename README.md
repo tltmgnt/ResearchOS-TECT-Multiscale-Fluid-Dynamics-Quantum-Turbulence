@@ -66,3 +66,7 @@ The [quantum workflow](docs/QUANTUM_FLUID.md) implements a bounded periodic defo
 ## Unified fluid reference study and governance
 
 The [unified study guide](docs/UNIFIED_STUDY.md) connects all eight scoped reference analyses to actual pinned REMETHEON and canonical ResearchOS/TECT replay. Claims remain UNVERIFIED; the workflow does not establish empirical validation or physical coupling across models.
+
+## TECT Fluid Lab — local browser app
+
+Install with `python -m pip install .`, run `tect-fluid-lab --examples examples` and open http://127.0.0.1:8765/. The [workspace guide](docs/FLUID_WORKSPACE.md) explains model selection, computed charts, processed fluid measurement uploads and downloadable research results.

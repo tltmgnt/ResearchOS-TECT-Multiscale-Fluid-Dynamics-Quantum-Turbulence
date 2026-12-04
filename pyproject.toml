@@ -11,6 +11,10 @@ dependencies = ["numpy>=1.26,<3"]
 
 [project.scripts]
 tect-fluids = "tect_fluids.cli:main"
+tect-fluid-lab = "tect_fluids.workspace:main"
 
 [tool.setuptools.packages.find]
 include = ["tect_fluids*"]
+
+[tool.setuptools.package-data]
+tect_fluids = ["workspace_assets/*.html", "workspace_assets/*.css", "workspace_assets/*.js"]

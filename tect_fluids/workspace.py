@@ -1,0 +1,133 @@
+"""Local-only fluid research browser workspace."""
+import argparse
+import copy
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from importlib.resources import files
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+from . import models, measurements, geometry, evolution, rheology, quantum
+from .cli import json_bytes, load_config, reject_duplicates, reject_constant, digest
+
+CASES={
+    "classical":("Classical vortex","taylor_green.json",models.analyze),
+    "multiscale":("Multiscale reference","multiscale.json",models.analyze),
+    "measurement":("Planar velocity measurement","planar_velocimetry.json",measurements.analyze_measurements),
+    "geometry":("Vortex geometry and wavelets","geometry_rotation.json",geometry.analyze),
+    "evolution":("Classical time evolution","evolution_interacting.json",evolution.evolve),
+    "rheology":("Non-Newtonian and viscoelastic fluids","rheology_reference.json",rheology.analyze),
+    "quantum":("Quantum vortex reference","quantum_vortex_quartet.json",quantum.evolve),
+    "plane_wave":("Quantum plane wave","quantum_plane_wave.json",quantum.evolve)}
+
+def catalog(root):
+    root=Path(root)
+    return {key:(measurements.load(root/name) if key in ("measurement","geometry") else load_config(root/name))
+            for key,(_,name,_) in CASES.items()}
+
+def series(label,rows,x,y):
+    return {"label":label,"points":[[r[x],r[y]] for r in rows if r.get(y) is not None]}
+
+def charts(key,r):
+    if key in ("classical","multiscale"):
+        return [{"title":"Shell energy distribution","x":"Wavenumber","y":"Dimensionless energy",
+                 "series":[series("Energy",r["diagnostics"]["spectrum"],"k","energy")]}]
+    if key=="measurement":
+        return [{"title":"Directional velocity structure functions — first snapshot","x":"Separation (m)","y":"Squared speed (m²/s²)",
+                 "series":[series(d,[x for x in r["frames"][0]["structure_functions"] if x["direction"]==d],"separation_m","total_m2_s2") for d in ("x","y")]}]
+    if key=="geometry":
+        f=r["frames"][0];h=f["haar_velocity_energy"]
+        out=[]
+        if h["status"]=="DESCRIPTIVE":
+            out.append({"title":"Haar detail energy — first snapshot","x":"Support side (cells)","y":"Resolved energy (J/kg)",
+                        "series":[series("Detail energy",h["scales"],"support_side_cells","total_detail_j_kg")]})
+        out.append({"title":"Swirl excursion sensitivity — first snapshot","x":"Fraction of observed peak","y":"Occupied cells",
+                    "series":[series("Cells",f["swirl_excursions"],"fraction_of_peak","occupied_cells")]})
+        return out
+    if key=="evolution":
+        return [{"title":"Classical fluid energy","x":"Dimensionless time","y":"Dimensionless energy","series":[series("Kinetic",r["snapshots"],"time","energy")]},
+                {"title":"Vorticity pattern evolution","x":"Dimensionless time","y":"Correlation","series":[series("Initial pattern correlation",r["snapshots"],"time","vorticity_pattern_correlation")]}]
+    if key=="rheology":
+        return [{"title":"Constitutive viscosity","x":"Dimensionless shear rate","y":"Dimensionless viscosity",
+                 "series":[series("Newtonian",r["constitutive"],"shear_rate","newtonian_viscosity"),series("Carreau-form",r["constitutive"],"shear_rate","carreau_viscosity")]},
+                {"title":"Viscoelastic stress history","x":"Dimensionless time","y":"Dimensionless stress","series":[series("Polymer stress",r["history"],"end_time","polymer_stress_end")]}]
+    return [{"title":"Quantum-fluid energy","x":"Dimensionless time","y":"Dimensionless energy",
+             "series":[series(k,r["snapshots"],"time",v) for k,v in (("Kinetic","kinetic_energy"),("Interaction","interaction_energy"),("Total","total_energy"))]},
+            {"title":"Sampled vortex charge","x":"Dimensionless time","y":"Integer winding",
+             "series":[{"label":k,"points":[[s["time"],s["plaquette_winding"][v]] for s in r["snapshots"]]} for k,v in (("Positive","positive_charge"),("Negative","negative_charge"))]}]
+
+def analyze_request(request,fixtures):
+    if type(request) is not dict or set(request) not in ({"case"},{"case","measurement"}):
+        raise ValueError("expected case and optional measurement")
+    key=request["case"]
+    if type(key) is not str or key not in CASES:raise ValueError("unknown case")
+    if "measurement" in request and key not in ("measurement","geometry"):
+        raise ValueError("measurement upload only supported for measurement or geometry")
+    config=copy.deepcopy(request["measurement"] if "measurement" in request else fixtures[key])
+    report=CASES[key][2](config)
+    passed=report.get("software_checks_passed")
+    return {"schema_version":1,"case":key,"title":CASES[key][0],
+            "software_status":"PASS" if passed is True else "FAIL" if passed is False else "NOT_ASSESSED",
+            "claim_state":"UNVERIFIED","empirical_validation":False,
+            "input":config,"input_sha256":digest(json_bytes(config)),
+            "report":report,"report_sha256":digest(json_bytes(report)),
+            "charts":charts(key,report)}
+
+def handler(fixtures):
+    assets=files("tect_fluids").joinpath("workspace_assets")
+    routes={"/":("index.html","text/html; charset=utf-8"),
+            "/app.js":("app.js","text/javascript; charset=utf-8"),
+            "/style.css":("style.css","text/css; charset=utf-8")}
+    class Handler(BaseHTTPRequestHandler):
+        def setup(self):
+            super().setup();self.connection.settimeout(10)
+        def log_message(self,*args):pass
+        def send(self,status,body,mime="application/json; charset=utf-8"):
+            self.send_response(status)
+            self.send_header("Content-Type",mime)
+            self.send_header("Content-Length",str(len(body)))
+            self.send_header("Cache-Control","no-store")
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Referrer-Policy","no-referrer")
+            self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+            self.end_headers();self.wfile.write(body)
+        def allowed(self):
+            port=self.server.server_port
+            return self.headers.get_all("Host")==["127.0.0.1:"+str(port)] and self.client_address[0]=="127.0.0.1"
+        def do_GET(self):
+            if not self.allowed():self.send(403,b'{"error":"local host required"}');return
+            if self.path in routes:
+                name,mime=routes[self.path];self.send(200,assets.joinpath(name).read_bytes(),mime)
+            elif self.path=="/api/cases":
+                self.send(200,json_bytes([{"id":k,"title":v[0]} for k,v in CASES.items()]))
+            else:self.send(404,b'{"error":"not found"}')
+        def do_POST(self):
+            if not self.allowed() or self.headers.get_all("Origin")!=["http://127.0.0.1:"+str(self.server.server_port)]:
+                self.send(403,b'{"error":"same origin required"}');return
+            if self.path!="/api/analyze":self.send(404,b'{"error":"not found"}');return
+            if self.headers.get("Content-Type")!="application/json" or self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length") or [])!=1:
+                self.send(415,b'{"error":"JSON with content length required"}');return
+            try:
+                n=int(self.headers["Content-Length"])
+                if not 0<n<=measurements.MAX_BYTES:raise ValueError("request size outside limit")
+                raw=self.rfile.read(n)
+                if len(raw)!=n:raise ValueError("truncated request")
+                request=json.loads(raw,object_pairs_hook=reject_duplicates,parse_constant=reject_constant)
+                result=analyze_request(request,fixtures)
+                self.send(200,json_bytes(result))
+            except (ValueError,TypeError,ArithmeticError,RecursionError,UnicodeError) as exc:
+                self.send(400,json_bytes({"error":str(exc)[:300]}))
+    return Handler
+
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--examples",default="examples")
+    p.add_argument("--port",type=int,default=8765)
+    a=p.parse_args(argv)
+    if not 1024<=a.port<=65535:p.error("port must be 1024–65535")
+    with HTTPServer(("127.0.0.1",a.port),handler(catalog(a.examples))) as server:
+        print("Fluid workspace: http://127.0.0.1:"+str(a.port),flush=True)
+        try:server.serve_forever()
+        except KeyboardInterrupt:pass
+
+if __name__=="__main__":
+    main()
