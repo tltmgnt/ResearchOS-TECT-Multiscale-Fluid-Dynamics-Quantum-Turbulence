@@ -102,3 +102,7 @@ The [reproduction guide](docs/INDEPENDENT_REPRODUCTION.md) describes a separatel
 ## Phase XVI — nonlinear 3D incompressible Navier–Stokes
 
 The [3D evolution guide](docs/NAVIER_STOKES_3D.md) describes bounded dealiased Fourier RK4 evolution, ABC decay, nonlinear Taylor–Green dynamics, vortex stretching and discrete energy/enstrophy budgets. The unified study now contains fourteen cases (schema v7); the selected reproduction audit remains limited to its original four cases. No general continuum convergence or empirical validation is claimed.
+
+## Phase XVII — vortex filament dynamics and topology
+
+The [filament guide](docs/VORTEX_FILAMENTS.md) describes regularized Biot–Savart RK4 evolution, signed linking and writhe estimates, and bounded geometry/refinement checks. Unified study schema v8 contains fifteen cases; the external reproduction audit still covers its original four. No reconnection or certified knot invariants, physical core resolution, or empirical validation is established.
