@@ -11,7 +11,7 @@ function svg(tag,attrs,text){
   return e;
 }
 function clear(){
-  result=null;download.disabled=true;el("name").textContent="—";el("checks").textContent="—";
+  result=null;el("field-panel").hidden=true;download.disabled=true;el("name").textContent="—";el("checks").textContent="—";
   el("plots").replaceChildren();el("limits").replaceChildren();el("report").textContent="No result.";
 }
 function chart(c){
@@ -46,6 +46,7 @@ function display(r){
   el("plots").replaceChildren(...r.charts.map(chart));
   el("limits").replaceChildren(...(r.report.limitations||[]).map(x=>{const li=document.createElement("li");li.textContent=x;return li}));
   el("report").textContent=JSON.stringify(r,null,2);download.disabled=false;
+  if(r.report.field_preview){el("field-panel").hidden=false;drawField();}
 }
 function selection(){
   clear();file.disabled=!["measurement","geometry"].includes(select.value);file.value="";
@@ -76,3 +77,48 @@ download.addEventListener("click",()=>{
   const rows=await response.json();rows.forEach(r=>{const o=document.createElement("option");o.value=r.id;o.textContent=r.title;select.append(o)});
   selection();run.disabled=false;
 }catch(e){el("status").textContent=String(e.message||e)}})();
+
+function drawField(){
+  const f=result?.report.field_preview;if(!f)return;
+  const q=el("quantity").value,values=f[q],n=f.shape[0];
+  const axis=Number(el("axis").value),slice=Number(el("slice").value);
+  const angle=Number(el("rotation").value)*Math.PI/180,threshold=Number(el("threshold").value)/100;
+  const lo=Math.min(...values),hi=Math.max(...values),peak=Math.max(Math.abs(lo),Math.abs(hi));
+  const color=v=>{
+    if(q==="q"){const t=peak?Math.min(1,Math.abs(v)/peak):0;return v<0?"rgb("+Math.round(32+40*t)+","+Math.round(48+100*t)+","+Math.round(65+190*t)+")":"rgb("+Math.round(32+220*t)+","+Math.round(48+105*t)+","+Math.round(65-30*t)+")";}
+    const t=hi>lo?(v-lo)/(hi-lo):0;return "rgb("+Math.round(20+220*t)+","+Math.round(45+160*t)+","+Math.round(80+60*t)+")";
+  };
+  const index=(x,y,z)=>(x*n+y)*n+z;
+  const canvas=el("slice-view"),ctx=canvas.getContext("2d"),cell=canvas.width/n;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const axes=[0,1,2].filter(a=>a!==axis);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const p=[0,0,0];p[axis]=slice;p[axes[0]]=i;p[axes[1]]=j;
+    ctx.fillStyle=color(values[index(...p)]);ctx.fillRect(i*cell,(n-1-j)*cell,cell,cell);
+  }
+  const vol=el("volume-view"),vctx=vol.getContext("2d");
+  vctx.fillStyle="#0b1621";vctx.fillRect(0,0,vol.width,vol.height);
+  const pts=[];
+  for(let x=0;x<n;x++)for(let y=0;y<n;y++)for(let z=0;z<n;z++){
+    const val=values[index(x,y,z)];if(peak===0||Math.abs(val)<threshold*peak)continue;
+    const a=(x-(n-1)/2)/(n-1),b=(y-(n-1)/2)/(n-1),c=(z-(n-1)/2)/(n-1);
+    const xx=a*Math.cos(angle)-b*Math.sin(angle),depth=a*Math.sin(angle)+b*Math.cos(angle);
+    pts.push({x:vol.width/2+xx*210,y:vol.height/2-c*210+depth*90,depth,val});
+  }
+  pts.sort((a,b)=>a.depth-b.depth);
+  for(const p of pts){vctx.fillStyle=color(p.val);vctx.globalAlpha=.7;vctx.beginPath();vctx.arc(p.x,p.y,2.5,0,Math.PI*2);vctx.fill();}
+  vctx.globalAlpha=1;
+  el("field-info").textContent="Slice normal "+["x","y","z"][axis]+" at "+f.coordinates[slice].toFixed(3)+"; horizontal "+["x","y","z"][axes[0]]+", vertical "+["x","y","z"][axes[1]]+" (up). Range "+lo.toPrecision(4)+" to "+hi.toPrecision(4)+"; "+pts.length+" projected samples above or at magnitude threshold "+(threshold*peak).toPrecision(4)+".";
+}
+for(const id of ["quantity","axis","slice","rotation","threshold"])el(id).addEventListener("input",drawField);
+(async()=>{try{
+  const response=await fetch("/api/evidence");if(!response.ok)throw Error("Evidence request failed");
+  const e=await response.json();
+  if(!e.available){el("evidence-status").textContent="No bundle selected. Start with --study-bundle PATH to inspect an existing unified study.";return;}
+  el("evidence-status").textContent="File and case fingerprints match. "+e.ledger_entries+" recorded ledger entries; "+e.evidence_records+" uncertain zero-weight evidence records. Recorded replay: "+(e.recorded_replay_matches?"matches":"not confirmed")+". No new replay or source authentication performed.";
+  const table=document.createElement("table"),head=document.createElement("tr");
+  for(const label of ["Analysis","Software","Claim","Fingerprint"]){const th=document.createElement("th");th.textContent=label;head.append(th);}
+  table.append(head);
+  for(const c of e.cases){const tr=document.createElement("tr");for(const v of [c.id,c.software_status,c.claim_state,c.report_sha256.slice(0,12)]){const td=document.createElement("td");td.textContent=v;tr.append(td);}table.append(tr);}
+  el("evidence-rows").append(table);
+}catch(err){el("evidence-status").textContent=String(err.message||err);}})();

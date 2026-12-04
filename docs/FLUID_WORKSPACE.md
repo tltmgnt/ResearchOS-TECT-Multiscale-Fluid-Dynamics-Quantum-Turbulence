@@ -16,3 +16,13 @@ Reference physics, measurement method limits, and empirical validation boundarie
 Tests exercise all nine analysis cases directly, HTTP routes, same-origin rejection, invalid cases, measurement restrictions and report integrity fields. Browser interaction and accessibility require separate manual review.
 
 Phase IX adds 3D spatial reference shell energies and Q excursion component charts, not interactive 3D rendering.
+
+## Phase XIV — advanced workspace
+
+The workspace offers thirteen local analysis choices (including a separate plane-wave fixture). Benchmark, multifractal, spatial rheology and two-fluid charts retain their own units and scopes. The standalone unified study contains thirteen cases including REMETHEON rather than the separate plane-wave option. No upstream code runs in the browser server.
+
+The spatial view uses the actual computed periodic speed, vorticity magnitude and Q arrays, subsampled to 16³. Change slice normal, slice index, quantity, rotation and relative magnitude threshold. The projection is a depth-sorted point preview, not a volumetric reconstruction or isosurface; Q is signed, with negative and positive values distinguished by color. The preview is included in local downloaded analysis JSON but not the unified study report, preserving its existing schema and fingerprints.
+
+Start with `tect-fluid-lab --examples examples --study-bundle PATH` to inspect an existing trusted local unified study directory. The server checks the fixed file inventory, file SHA-256 values, case report hashes, and unverified claim/zero-weight uncertain evidence status. It exposes a read-only summary via `/api/evidence`; no arbitrary file path is accepted from HTTP clients, and raw input files are not served. The recorded replay flag is not a new replay, provenance authentication, or independent validation. Each selected bundle file is bounded to 16 MiB. Run the existing unified CLI verifier for actual deterministic replay.
+
+Tests cover local API, field preview shape and reference values, hash tampering and the real unified bundle inspection when upstream checkouts are available. Manual browser and accessibility testing remain outstanding.

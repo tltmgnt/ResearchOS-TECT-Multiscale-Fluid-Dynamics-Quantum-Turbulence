@@ -55,7 +55,7 @@ def topology(mask):
                               "faces": faces, "cubes": cubes},
             "box_occupancy": boxes}
 
-def analyze(config):
+def analyze(config, *, include_field=False):
     if type(config) is not dict or set(config) != {"model","grid","amplitude","viscosity","time"}:
         raise ValueError("expected model, grid, amplitude, viscosity and time")
     model, n = config["model"], config["grid"]
@@ -113,7 +113,7 @@ def analyze(config):
               "spectral_enstrophy":bool(np.isclose(np.sum(sum(v*v for v in k)*mode_energy),enstrophy,rtol=1e-10,atol=1e-12))}
     if model == "abc_decay":
         checks["beltrami"] = bool(np.max(np.abs(w-u)) <= 1e-9*a)
-    return {"schema_version":1,"model":model,"grid":n,"units":"dimensionless",
+    report={"schema_version":1,"model":model,"grid":n,"units":"dimensionless",
             "diagnostics":{"energy":energy,"enstrophy":enstrophy,"helicity":helicity,
                            "viscous_dissipation":2*nu*enstrophy,
                            "divergence_max":float(np.max(np.abs(div))),
@@ -127,6 +127,17 @@ def analyze(config):
                            "Cubical Euler count includes corner contacts; face components do not",
                            "Finite grid box occupancy is not a fractal dimension; shell energy is not flux",
                            "No general 3D Navier-Stokes solver, turbulence cascade or experimental validation"]}
+
+    if include_field:
+        stride=n//16
+        sample=(slice(None,None,stride),)*3
+        report["field_preview"]={"shape":[16,16,16],"axis_order":"xyz","stride":stride,
+                                 "coordinates":(2*np.pi*np.arange(0,n,stride)/n).tolist(),
+                                 "speed":np.linalg.norm(u,axis=0)[sample].ravel().tolist(),
+                                 "vorticity":np.linalg.norm(w,axis=0)[sample].ravel().tolist(),
+                                 "q":q[sample].ravel().tolist(),
+                                 "scope":"subsampled periodic grid; not a resolved isosurface"}
+    return report
 
 def bundle(config):
     r = analyze(config)
