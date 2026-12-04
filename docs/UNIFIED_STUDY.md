@@ -32,3 +32,5 @@ Phase XII adds a prescribed periodic spatial rheology reference. Its checks addr
 Phase XIII adds the linear two-fluid shear reference. Checks cover modal evolution and component kinetic energy budgets, not thermodynamic or vortex-dependent quantum-fluid validity. Unified schema version 6 requires its matching revision for replay.
 
 Phase XVI adds a nonlinear periodic 3D Navier–Stokes case, increasing the unified inventory to fourteen. Schema version 7 requires its matching revision for replay. The separate reproduction audit covers four cases, with ten not assessed; no new external reproduction is asserted.
+
+Phase XVII adds regularized vortex filaments as the fifteenth unified case. Schema version 8 requires its matching revision for replay. Eleven cases remain outside the four-case separate reproduction audit.
