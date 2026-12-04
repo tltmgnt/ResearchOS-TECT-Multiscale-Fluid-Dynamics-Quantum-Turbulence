@@ -98,3 +98,7 @@ Run `tect-fluid-lab --examples examples` to explore thirteen local analysis choi
 ## Phase XV — reproduction and validation infrastructure
 
 The [reproduction guide](docs/INDEPENDENT_REPRODUCTION.md) describes a separately implemented 19-metric scalar audit of four reference cases and a fixed external submission protocol. Run `python -m tect_fluids.reproduction unified-run --output reproduction-audit`. This is not independently conducted research or empirical acceptance. All claims remain unverified; the fifteen-phase software roadmap does not certify scientific or production readiness.
+
+## Phase XVI — nonlinear 3D incompressible Navier–Stokes
+
+The [3D evolution guide](docs/NAVIER_STOKES_3D.md) describes bounded dealiased Fourier RK4 evolution, ABC decay, nonlinear Taylor–Green dynamics, vortex stretching and discrete energy/enstrophy budgets. The unified study now contains fourteen cases (schema v7); the selected reproduction audit remains limited to its original four cases. No general continuum convergence or empirical validation is claimed.
