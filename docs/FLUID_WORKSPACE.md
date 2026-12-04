@@ -34,3 +34,5 @@ Phase XVII adds a fifteenth local option with filament lengths, writhe and linki
 Phase XVIII adds a sixteenth local option with kinetic and elastic energies, exchange/dissipation and conformation positivity charts for the bounded 2D Oldroyd-B solver.
 
 Phase XIX adds a seventeenth local analysis option with reduced temperature, density fractions, kinetic/thermal energy and entropy charts. These are dimensionless synthetic model outputs, not calibrated measurements.
+
+Phase XX adds an eighteenth local analysis option with grid resolution, accepted timestep, estimated local error, outer-band enstrophy fraction and kinetic energy charts.
