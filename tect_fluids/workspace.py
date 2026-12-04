@@ -6,7 +6,8 @@ from importlib.resources import files
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
-from . import models, measurements, geometry, evolution, rheology, quantum, spatial
+from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid
+from .evidence_view import inspect_bundle
 from .cli import json_bytes, load_config, reject_duplicates, reject_constant, digest
 
 CASES={
@@ -18,11 +19,15 @@ CASES={
     "rheology":("Non-Newtonian and viscoelastic fluids","rheology_reference.json",rheology.analyze),
     "quantum":("Quantum vortex reference","quantum_vortex_quartet.json",quantum.evolve),
     "plane_wave":("Quantum plane wave","quantum_plane_wave.json",quantum.evolve),
-    "spatial":("3D spatial multiscale reference","spatial_multiscale.json",spatial.analyze)}
+    "spatial":("3D spatial multiscale reference","spatial_multiscale.json",spatial.analyze),
+    "benchmark":("Dataset benchmark","benchmark_rotation.json",benchmarks.analyze),
+    "multifractal":("Multifractal statistics","multifractal_reference.json",multifractal.analyze),
+    "spatial_rheology":("Spatial viscoelastic shear","spatial_rheology_reference.json",spatial_rheology.analyze),
+    "two_fluid":("Normal and superfluid reference","two_fluid_reference.json",two_fluid.analyze)}
 
 def catalog(root):
     root=Path(root)
-    return {key:(measurements.load(root/name) if key in ("measurement","geometry") else load_config(root/name))
+    return {key:(measurements.load(root/name) if key in ("measurement","geometry","benchmark","multifractal") else load_config(root/name))
             for key,(_,name,_) in CASES.items()}
 
 def series(label,rows,x,y):
@@ -38,6 +43,24 @@ def charts(key,r):
                  "series":[series("Energy",d["spectrum"],"k","energy")]},
                 {"title":"Q excursion topology","x":"Fraction of peak","y":"Face components",
                  "series":[series("Components",d["q_excursions"],"fraction_of_peak","face_components")]}]
+    if key=="benchmark":
+        return [{"title":"Declared reference comparison","x":"Time (s)","y":"Vector error (m/s)",
+                 "series":[series("RMSE",r["benchmark"]["frames"],"time_s","vector_rmse_m_s"),
+                           series("MAE",r["benchmark"]["frames"],"time_s","vector_mae_m_s")]}]
+    if key=="multifractal":
+        d=r["cascade"]["dimensions"]
+        return [{"title":"Synthetic mass generalized dimensions","x":"Moment order","y":"Dimension",
+                 "series":[series("Exact",d,"q","exact_generalized_dimension"),series("Estimated",d,"q","estimated_generalized_dimension")]}]
+    if key=="spatial_rheology":
+        return [{"title":"Spatial polymer stress history","x":"Dimensionless time","y":"Dimensionless stress",
+                 "series":[series("Normal difference",r["segments"],"end_time","mean_normal_stress_difference"),series("Shear RMS",r["segments"],"end_time","polymer_shear_stress_rms")]},
+                {"title":"Last segment stress power","x":"Wavenumber","y":"Squared stress",
+                 "series":[series("Power",r["segments"][-1]["stress_power_spectrum"],"k","power")]}]
+    if key=="two_fluid":
+        return [{"title":"Two-fluid kinetic energy","x":"Dimensionless time","y":"Dimensionless energy",
+                 "series":[series(label,r["snapshots"],"time",field) for label,field in (("Normal","normal_energy"),("Superfluid","superfluid_energy"),("Total","total_kinetic_energy"))]},
+                {"title":"Integrated losses","x":"Dimensionless time","y":"Dimensionless energy",
+                 "series":[series("Viscous",r["snapshots"],"time","cumulative_viscous_loss"),series("Drag",r["snapshots"],"time","cumulative_friction_loss")]}]
     if key=="measurement":
         return [{"title":"Directional velocity structure functions — first snapshot","x":"Separation (m)","y":"Squared speed (m²/s²)",
                  "series":[series(d,[x for x in r["frames"][0]["structure_functions"] if x["direction"]==d],"separation_m","total_m2_s2") for d in ("x","y")]}]
@@ -70,7 +93,7 @@ def analyze_request(request,fixtures):
     if "measurement" in request and key not in ("measurement","geometry"):
         raise ValueError("measurement upload only supported for measurement or geometry")
     config=copy.deepcopy(request["measurement"] if "measurement" in request else fixtures[key])
-    report=CASES[key][2](config)
+    report=spatial.analyze(config,include_field=True) if key=="spatial" else CASES[key][2](config)
     passed=report.get("software_checks_passed")
     return {"schema_version":1,"case":key,"title":CASES[key][0],
             "software_status":"PASS" if passed is True else "FAIL" if passed is False else "NOT_ASSESSED",
@@ -79,7 +102,7 @@ def analyze_request(request,fixtures):
             "report":report,"report_sha256":digest(json_bytes(report)),
             "charts":charts(key,report)}
 
-def handler(fixtures):
+def handler(fixtures,evidence=None):
     assets=files("tect_fluids").joinpath("workspace_assets")
     routes={"/":("index.html","text/html; charset=utf-8"),
             "/app.js":("app.js","text/javascript; charset=utf-8"),
@@ -106,6 +129,8 @@ def handler(fixtures):
                 name,mime=routes[self.path];self.send(200,assets.joinpath(name).read_bytes(),mime)
             elif self.path=="/api/cases":
                 self.send(200,json_bytes([{"id":k,"title":v[0]} for k,v in CASES.items()]))
+            elif self.path=="/api/evidence":
+                self.send(200,json_bytes(evidence) if evidence is not None else b'{"available":false}')
             else:self.send(404,b'{"error":"not found"}')
         def do_POST(self):
             if not self.allowed() or self.headers.get_all("Origin")!=["http://127.0.0.1:"+str(self.server.server_port)]:
@@ -129,9 +154,14 @@ def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--examples",default="examples")
     p.add_argument("--port",type=int,default=8765)
+    p.add_argument("--study-bundle",help="optional trusted local unified bundle for read-only inspection")
     a=p.parse_args(argv)
     if not 1024<=a.port<=65535:p.error("port must be 1024–65535")
-    with HTTPServer(("127.0.0.1",a.port),handler(catalog(a.examples))) as server:
+    try:
+        evidence=inspect_bundle(a.study_bundle) if a.study_bundle else None
+    except (ValueError,OSError,TypeError,KeyError,RecursionError) as exc:
+        p.error("invalid study bundle: "+str(exc))
+    with HTTPServer(("127.0.0.1",a.port),handler(catalog(a.examples),evidence)) as server:
         print("Fluid workspace: http://127.0.0.1:"+str(a.port),flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
