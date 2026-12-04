@@ -30,3 +30,5 @@ Phase XI adds an exact dyadic mass reference with descriptive velocity moments. 
 Phase XII adds a prescribed periodic spatial rheology reference. Its checks address exact segment evolution and energy diagnostics, not momentum-coupled flow or calibrated material validity. Unified schema version 5 requires its matching revision for replay.
 
 Phase XIII adds the linear two-fluid shear reference. Checks cover modal evolution and component kinetic energy budgets, not thermodynamic or vortex-dependent quantum-fluid validity. Unified schema version 6 requires its matching revision for replay.
+
+Phase XVI adds a nonlinear periodic 3D Navier–Stokes case, increasing the unified inventory to fourteen. Schema version 7 requires its matching revision for replay. The separate reproduction audit covers four cases, with ten not assessed; no new external reproduction is asserted.

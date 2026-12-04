@@ -26,3 +26,5 @@ The spatial view uses the actual computed periodic speed, vorticity magnitude an
 Start with `tect-fluid-lab --examples examples --study-bundle PATH` to inspect an existing trusted local unified study directory. The server checks the fixed file inventory, file SHA-256 values, case report hashes, and unverified claim/zero-weight uncertain evidence status. It exposes a read-only summary via `/api/evidence`; no arbitrary file path is accepted from HTTP clients, and raw input files are not served. The recorded replay flag is not a new replay, provenance authentication, or independent validation. Each selected bundle file is bounded to 16 MiB. Run the existing unified CLI verifier for actual deterministic replay.
 
 Tests cover local API, field preview shape and reference values, hash tampering and the real unified bundle inspection when upstream checkouts are available. Manual browser and accessibility testing remain outstanding.
+
+Phase XVI adds a fourteenth local analysis option for 3D Navier–Stokes evolution with time histories and instantaneous final shell transfer/flux charts. This does not add time-dependent volumetric rendering.
