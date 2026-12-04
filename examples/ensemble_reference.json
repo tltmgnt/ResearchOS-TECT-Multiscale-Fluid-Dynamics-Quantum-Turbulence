@@ -1,0 +1,50 @@
+{
+  "workers": 2,
+  "repeats": 2,
+  "jobs": [
+    {
+      "id": "abc-16",
+      "config": {
+        "initial_field": "abc",
+        "grid": 16,
+        "viscosity": 0.05,
+        "dt": 0.01,
+        "steps": 12,
+        "sample_every": 6
+      }
+    },
+    {
+      "id": "tg-16",
+      "config": {
+        "initial_field": "taylor_green",
+        "grid": 16,
+        "viscosity": 0.05,
+        "dt": 0.01,
+        "steps": 12,
+        "sample_every": 6
+      }
+    },
+    {
+      "id": "tg-24",
+      "config": {
+        "initial_field": "taylor_green",
+        "grid": 24,
+        "viscosity": 0.03,
+        "dt": 0.01,
+        "steps": 12,
+        "sample_every": 6
+      }
+    },
+    {
+      "id": "abc-24",
+      "config": {
+        "initial_field": "abc",
+        "grid": 24,
+        "viscosity": 0.08,
+        "dt": 0.01,
+        "steps": 12,
+        "sample_every": 6
+      }
+    }
+  ]
+}
