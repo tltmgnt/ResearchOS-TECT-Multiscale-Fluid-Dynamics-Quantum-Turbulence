@@ -65,7 +65,7 @@ The [quantum workflow](docs/QUANTUM_FLUID.md) implements a bounded periodic defo
 
 ## Unified fluid reference study and governance
 
-The [unified study guide](docs/UNIFIED_STUDY.md) connects nine scoped reference analyses to actual pinned REMETHEON and canonical ResearchOS/TECT replay. Claims remain UNVERIFIED; the workflow does not establish empirical validation or physical coupling across models.
+The [unified study guide](docs/UNIFIED_STUDY.md) connects ten scoped reference analyses to actual pinned REMETHEON and canonical ResearchOS/TECT replay. Claims remain UNVERIFIED; the workflow does not establish empirical validation or physical coupling across models.
 
 ## TECT Fluid Lab — local browser app
 
@@ -74,3 +74,7 @@ Install with `python -m pip install .`, run `tect-fluid-lab --examples examples`
 ## Phase IX — 3D spatial reference fields
 
 The [spatial research guide](docs/SPATIAL_FLUID.md) covers ABC decay, Taylor–Green initial data, prescribed multiscale snapshots, 3D spectra, helicity, Q excursions and periodic voxel topology. The spatial case is included in unified governance replay and Fluid Lab. No general 3D solver or validated turbulence is claimed.
+
+## Phase X — experimental dataset ingestion and comparison
+
+The [benchmark guide](docs/EXPERIMENTAL_BENCHMARKS.md) describes offline processed SI velocity CSV ingestion, declared provenance, exact raw fingerprints and collocated affine reference comparison. Only the synthetic fixture enters unified governance; external datasets remain unverified in separate bundles.
