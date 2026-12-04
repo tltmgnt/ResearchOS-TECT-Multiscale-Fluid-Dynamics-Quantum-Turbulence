@@ -6,7 +6,7 @@ from importlib.resources import files
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
-from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d
+from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments
 from .evidence_view import inspect_bundle
 from .cli import json_bytes, load_config, reject_duplicates, reject_constant, digest
 
@@ -24,7 +24,8 @@ CASES={
     "multifractal":("Multifractal statistics","multifractal_reference.json",multifractal.analyze),
     "spatial_rheology":("Spatial viscoelastic shear","spatial_rheology_reference.json",spatial_rheology.analyze),
     "two_fluid":("Normal and superfluid reference","two_fluid_reference.json",two_fluid.analyze),
-    "navier_stokes3d":("3D Navier–Stokes evolution","navier_stokes3d_reference.json",navier_stokes3d.evolve)}
+    "navier_stokes3d":("3D Navier–Stokes evolution","navier_stokes3d_reference.json",navier_stokes3d.evolve),
+    "filaments":("Vortex filament dynamics","filament_reference.json",filaments.evolve)}
 
 def catalog(root):
     root=Path(root)
@@ -57,6 +58,11 @@ def charts(key,r):
                  "series":[series("Normal difference",r["segments"],"end_time","mean_normal_stress_difference"),series("Shear RMS",r["segments"],"end_time","polymer_shear_stress_rms")]},
                 {"title":"Last segment stress power","x":"Wavenumber","y":"Squared stress",
                  "series":[series("Power",r["segments"][-1]["stress_power_spectrum"],"k","power")]}]
+    if key=="filaments":
+        rows=r["snapshots"]
+        return [{"title":"Filament length","x":"Dimensionless time","y":"Length","series":[{"label":"Loop "+str(i+1),"points":[[s["time"],s["lengths"][i]] for s in rows]} for i in range(len(rows[0]["lengths"]))]},
+                {"title":"Gauss writhe estimates","x":"Dimensionless time","y":"Writhe","series":[{"label":"Loop "+str(i+1),"points":[[s["time"],s["writhe"][i]["estimate"]] for s in rows]} for i in range(len(rows[0]["writhe"]))]},
+                {"title":"Signed Gauss link estimates","x":"Dimensionless time","y":"Link estimate","series":[{"label":"Pair "+str(i+1),"points":[[s["time"],s["links"][i]["estimate"]] for s in rows]} for i in range(len(rows[0]["links"]))]}]
     if key=="navier_stokes3d":
         return [{"title":"3D kinetic energy","x":"Dimensionless time","y":"Energy","series":[series("Energy",r["snapshots"],"time","energy")]},
                 {"title":"Enstrophy and vortex stretching","x":"Dimensionless time","y":"Enstrophy","series":[series("Enstrophy",r["snapshots"],"time","enstrophy")]},
