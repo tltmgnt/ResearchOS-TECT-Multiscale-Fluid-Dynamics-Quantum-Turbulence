@@ -53,7 +53,7 @@ def trial(model,u,h):
     err=float(np.linalg.norm(fine-full)/15)
     return fine,loss1+loss2,err
 
-def solve(config):
+def solve(config, *, observer=None):
     c=validate(config)
     model=Periodic3D(c["initial_grid"],c["viscosity"],c["initial_dt"])
     u=model.initial(c["initial_field"])
@@ -81,6 +81,7 @@ def solve(config):
     # Snapshot guard is diagnostic; set a small safe step before first record.
     model.dt=min(h,.002)
     record(0.,0.,0.)
+    if observer is not None:observer(model,u,t)
     while t<c["duration"]-1e-14:
         if len(attempts)>=240:raise ArithmeticError("adaptive attempt budget exceeded")
         h=min(h,c["duration"]-t,.04)
@@ -106,6 +107,7 @@ def solve(config):
         promote()
         model.dt=min(h/2,.002)
         record(h,error,limit)
+        if observer is not None:observer(model,u,t)
         h*=factor
     checks={"accepted_error_limits":all(a["estimated_local_error"]<=a["limit"] for a in attempts if a["status"]=="ACCEPTED"),
             "final_time":abs(t-c["duration"])<1e-12,
