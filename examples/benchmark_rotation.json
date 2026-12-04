@@ -1,0 +1,39 @@
+{
+  "manifest": {
+    "schema_version": 1,
+    "dataset_id": "synthetic:rotation-benchmark",
+    "data_kind": "synthetic",
+    "method": "PIV",
+    "source_uri": "synthetic:generated-grid",
+    "license": "Apache-2.0",
+    "instrument": "none; synthetic fixture",
+    "calibration_id": "not applicable",
+    "processing": "exact generated vectors",
+    "coordinate_frame": "cartesian_xy_si",
+    "csv_sha256": "1695a392f56807415a901bc9e14cb363d69e690153677e24ab9ba2b4537d8287",
+    "benchmark": {
+      "model": "affine_planar",
+      "origin_m": [
+        0,
+        0
+      ],
+      "offset_m_s": [
+        0,
+        0
+      ],
+      "gradient_s_inv": [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "rmse_limit_m_s": 0.05,
+      "reference_id": "synthetic:rigid-rotation"
+    }
+  },
+  "csv_utf8": "time_s,x_m,y_m,u_m_s,v_m_s,sigma_u_m_s,sigma_v_m_s\n0,0,0,0,0,0.1,0.1\n0,1,0,0,1,0.1,0.1\n0,2,0,0,2,0.1,0.1\n0,0,1,-1,0,0.1,0.1\n0,1,1,-1,1,0.1,0.1\n0,2,1,-1,2,0.1,0.1\n0,0,2,-2,0,0.1,0.1\n0,1,2,-2,1,0.1,0.1\n0,2,2,-2,2,0.1,0.1\n"
+}
