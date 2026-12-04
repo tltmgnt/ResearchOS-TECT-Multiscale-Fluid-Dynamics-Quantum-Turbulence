@@ -40,6 +40,7 @@ jobs:
           OMP_NUM_THREADS: '1'
           OPENBLAS_NUM_THREADS: '1'
           MKL_NUM_THREADS: '1'
+      - run: python -m tect_fluids.campaign unified-run --output campaign-run
       - uses: actions/upload-artifact@v4
         with:
           name: unified-fluid-reference-study
@@ -47,3 +48,4 @@ jobs:
             unified-run
             reproduction-audit
             ensemble-run
+            campaign-run

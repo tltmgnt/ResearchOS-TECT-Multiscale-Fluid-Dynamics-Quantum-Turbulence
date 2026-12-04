@@ -130,3 +130,7 @@ The [parallel ensemble guide](docs/PARALLEL_ENSEMBLES.md) describes spawned proc
 ## Phase XXIII — time-dependent 3D visualization
 
 The [volumetric visualization guide](docs/VOLUMETRIC_VISUALIZATION.md) describes actual accepted-state scalar capture, periodic marching-tetrahedra isosurfaces, synchronized slices and available shell spectra, and filament playback with common sequence bounds. Local workspace schema v2 adds separate visualization hashes. The unified study remains at 18 cases/schema v11. Full browser validation, GPU ray casting and certified surface topology are not established.
+
+## Phase XXIV — scientific validation campaign framework
+
+The [validation campaign guide](docs/VALIDATION_CAMPAIGN.md) extends selected mathematical auditing, separates analytic references from reported-balance identities, and provides baseline-bound external review intake. Independent reproduction, measured-data acquisition, authenticated review and empirical acceptance remain outstanding; the unified synthetic study and original reproduction protocol remain unchanged.
