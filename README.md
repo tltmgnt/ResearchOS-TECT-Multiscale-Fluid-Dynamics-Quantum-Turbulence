@@ -122,3 +122,7 @@ The [adaptive guide](docs/ADAPTIVE_MULTISCALE.md) describes global Fourier-grid 
 ## Phase XXI — public experiment benchmark workflow
 
 The [public experiment guide](docs/PUBLIC_EXPERIMENT_BENCHMARK.md) identifies a published Dryad PIV/COMSOL dataset and implements an offline, hash-bound paired flow-rate ratio comparison with exact condition matching and reported-spread sensitivity. The [source catalog](examples/public_benchmark_source.json) contains publication metadata and download links, not actual measurements. The raw source downloads could not be verified during implementation; mappings and measured-data execution remain outstanding. No TECT solver validation is claimed.
+
+## Phase XXII — parallel simulation ensembles
+
+The [parallel ensemble guide](docs/PARALLEL_ENSEMBLES.md) describes spawned process pools, serial/parallel comparison of numerical reports and final Fourier field digests, measured wall-clock timings, payload size diagnostics and serial replay. No distributed FFT, measured peak memory reduction or guaranteed speedup is claimed. The unified synthetic study remains unchanged.
