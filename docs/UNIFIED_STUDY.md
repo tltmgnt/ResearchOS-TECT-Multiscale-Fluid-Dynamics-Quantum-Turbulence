@@ -1,6 +1,6 @@
 # Unified fluid reference study and governance
 
-This offline workflow runs twelve scoped reference analyses in one evidence bundle: classical, prescribed multiscale, planar measurement, geometry, classical evolution, homogeneous rheology, quantum evolution, REMETHEON exact reference/EFO, and 3D spatial reference topology. It does not couple their equations or treat dimensionless and SI energies as interchangeable.
+This offline workflow runs thirteen scoped reference analyses in one evidence bundle: classical, prescribed multiscale, planar measurement, geometry, classical evolution, homogeneous rheology, quantum evolution, REMETHEON exact reference/EFO, and 3D spatial reference topology. It does not couple their equations or treat dimensionless and SI energies as interchangeable.
 
 ## Execution
 
@@ -17,7 +17,7 @@ python -m tect_fluids.study --remetheon ../REMETHEON-AI --researchos ../Research
 
 Both bridges check the revision and relevant source Git hashes; isolated Python subprocesses are not sandboxes. Only trusted upstream checkouts should be executed. No network is needed after installation/checkout. These pins do not certify upstream release readiness.
 
-The report records each software check status separately. Measurement processing without an explicit check is NOT_ASSESSED, not PASS. The actual canonical TECT controller registers twelve claims, transitions each to UNVERIFIED and attaches a compact report fingerprint as UNCERTAIN, zero-weight evidence. No independent validation or reproduction is claimed. The fixed year-2000 assessment interval is a deterministic governance fixture, not an assertion of observation time. The controller ledger is replayed and compared, and every bundle file is recomputed for verification. Source labels and hashes do not establish provenance or empirical truth.
+The report records each software check status separately. Measurement processing without an explicit check is NOT_ASSESSED, not PASS. The actual canonical TECT controller registers thirteen claims, transitions each to UNVERIFIED and attaches a compact report fingerprint as UNCERTAIN, zero-weight evidence. No independent validation or reproduction is claimed. The fixed year-2000 assessment interval is a deterministic governance fixture, not an assertion of observation time. The controller ledger is replayed and compared, and every bundle file is recomputed for verification. Source labels and hashes do not establish provenance or empirical truth.
 
 Outputs: inputs.json, summary.json, reports.json, tect.json (scenario, ledger and report), review.html and manifest.json. An output directory must not already exist. Replay requires the same numerical environment and the same pins. The workflow only accepts explicitly synthetic measurement fixtures; caller labels are not authenticated. Independent measurement, material calibration, statistical uncertainty, model applicability review, and human scientific acceptance remain outstanding. No validated universal fluid model, cross-regime energy coupling, or operational approval is asserted.
 
@@ -28,3 +28,5 @@ Phase X adds the synthetic dataset benchmark as a tenth case. Its comparison is 
 Phase XI adds an exact dyadic mass reference with descriptive velocity moments. Software PASS applies to the mathematical mass construction, not fitted physical slopes. Unified schema version 4 requires its matching revision for replay.
 
 Phase XII adds a prescribed periodic spatial rheology reference. Its checks address exact segment evolution and energy diagnostics, not momentum-coupled flow or calibrated material validity. Unified schema version 5 requires its matching revision for replay.
+
+Phase XIII adds the linear two-fluid shear reference. Checks cover modal evolution and component kinetic energy budgets, not thermodynamic or vortex-dependent quantum-fluid validity. Unified schema version 6 requires its matching revision for replay.
