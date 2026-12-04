@@ -33,11 +33,19 @@ class WorkspaceTests(unittest.TestCase):
                 self.assertEqual(r["claim_state"],"UNVERIFIED")
                 self.assertTrue(r["charts"])
                 self.assertEqual(len(r["report_sha256"]),64)
+                if key in ("navier_stokes3d","adaptive"):
+                    preview=r["visualization"]
+                    self.assertEqual(r["visualization_sha256"],digest(json_bytes(preview)))
+                    self.assertEqual(r["report_sha256"],digest(json_bytes(r["report"])))
+                    self.assertLessEqual(len(preview["frames"]),9)
+                    self.assertAlmostEqual(preview["frames"][-1]["time"],r["report"]["snapshots"][-1]["time"])
+                elif key=="filaments":
+                    self.assertTrue(r["report"]["snapshots"][0]["filaments"])
     def test_http(self):
         with urlopen(self.url+"/") as r:
             self.assertIn(b"Multiscale Fluid Lab",r.read())
             self.assertIn("frame-ancestors",r.headers["Content-Security-Policy"])
-        for path in ("/app.js","/style.css","/api/cases","/api/evidence"):
+        for path in ("/app.js","/volume.js","/style.css","/api/cases","/api/evidence"):
             with urlopen(self.url+path) as r:self.assertEqual(r.status,200)
         req=Request(self.url+"/api/analyze",data=b'{"case":"classical"}',headers={"Origin":self.url,"Content-Type":"application/json"})
         with urlopen(req) as r:self.assertEqual(json.load(r)["software_status"],"PASS")
