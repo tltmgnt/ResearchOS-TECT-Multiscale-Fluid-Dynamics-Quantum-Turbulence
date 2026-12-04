@@ -1,0 +1,11 @@
+{
+  "initial_field": "taylor_green",
+  "initial_grid": 16,
+  "max_grid": 32,
+  "viscosity": 0.05,
+  "duration": 0.2,
+  "initial_dt": 0.04,
+  "absolute_tolerance": 1e-12,
+  "relative_tolerance": 1e-10,
+  "tail_threshold": 1e-10
+}
