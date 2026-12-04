@@ -110,3 +110,7 @@ The [filament guide](docs/VORTEX_FILAMENTS.md) describes regularized Biot–Sava
 ## Phase XVIII — momentum-coupled viscoelastic flow
 
 The [coupled rheology guide](docs/COUPLED_RHEOLOGY.md) describes bounded periodic 2D Oldroyd-B evolution, stress feedback, tensor advection and elastic energy exchange. Unified study schema v9 contains sixteen cases. No general high-Weissenberg stability or empirical validation is claimed.
+
+## Phase XIX — thermally coupled two-fluid reference
+
+The [thermal two-fluid guide](docs/THERMAL_TWO_FLUID.md) describes an illustrative temperature-dependent density closure, spatial shear modes, dissipative heating and entropy production. Unified study schema v10 contains seventeen cases. No calibrated helium equation of state, vortex-dependent friction or empirical validation is claimed.
