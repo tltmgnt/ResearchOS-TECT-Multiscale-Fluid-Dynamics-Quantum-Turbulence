@@ -20,7 +20,7 @@ class VisualizationTests(unittest.TestCase):
             exact=np.sqrt((np.sin(z)+np.cos(y))**2+(np.sin(x)+np.cos(z))**2+(np.sin(y)+np.cos(x))**2)
             np.testing.assert_allclose(frame["speed"],exact.ravel(),atol=1e-12)
             np.testing.assert_allclose(frame["vorticity"],exact.ravel(),atol=1e-12)
-            self.assertAlmostEqual(frame["q"][0],-3.)
+            np.testing.assert_allclose(frame["q"],(np.sin(y)*np.cos(x)+np.cos(z)*np.sin(x)+np.sin(z)*np.cos(y)).ravel(),atol=1e-12)
 
     def test_capture_preserves_report(self):
         c={"initial_field":"taylor_green","grid":16,"viscosity":.05,"dt":.01,"steps":10,"sample_every":5}
