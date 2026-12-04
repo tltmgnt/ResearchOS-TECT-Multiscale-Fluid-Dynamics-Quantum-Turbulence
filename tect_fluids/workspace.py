@@ -6,7 +6,7 @@ from importlib.resources import files
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
-from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments, coupled_rheology, thermal_two_fluid
+from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments, coupled_rheology, thermal_two_fluid, adaptive
 from .evidence_view import inspect_bundle
 from .cli import json_bytes, load_config, reject_duplicates, reject_constant, digest
 
@@ -27,7 +27,8 @@ CASES={
     "navier_stokes3d":("3D Navier–Stokes evolution","navier_stokes3d_reference.json",navier_stokes3d.evolve),
     "filaments":("Vortex filament dynamics","filament_reference.json",filaments.evolve),
     "coupled_rheology":("Momentum-coupled viscoelastic flow","coupled_rheology_reference.json",coupled_rheology.evolve),
-    "thermal_two_fluid":("Thermal two-fluid reference","thermal_two_fluid_reference.json",thermal_two_fluid.evolve)}
+    "thermal_two_fluid":("Thermal two-fluid reference","thermal_two_fluid_reference.json",thermal_two_fluid.evolve),
+    "adaptive":("Adaptive 3D Fourier evolution","adaptive_reference.json",adaptive.evolve)}
 
 def catalog(root):
     root=Path(root)
@@ -60,6 +61,13 @@ def charts(key,r):
                  "series":[series("Normal difference",r["segments"],"end_time","mean_normal_stress_difference"),series("Shear RMS",r["segments"],"end_time","polymer_shear_stress_rms")]},
                 {"title":"Last segment stress power","x":"Wavenumber","y":"Squared stress",
                  "series":[series("Power",r["segments"][-1]["stress_power_spectrum"],"k","power")]}]
+    if key=="adaptive":
+        rows=r["snapshots"]
+        return [{"title":"Adaptive grid resolution","x":"Dimensionless time","y":"Grid points per axis","series":[series("Grid",rows,"time","grid")]},
+                {"title":"Accepted timestep","x":"Dimensionless time","y":"Timestep","series":[series("Step",rows,"time","accepted_dt")]},
+                {"title":"Local temporal error estimate and limit","x":"Dimensionless time","y":"Coefficient norm","series":[series("Estimate",rows,"time","estimated_local_error"),series("Limit",rows,"time","local_error_limit")]},
+                {"title":"Outer-band enstrophy fraction","x":"Dimensionless time","y":"Fraction","series":[series("Tail",rows,"time","tail_fraction")]},
+                {"title":"Adaptive kinetic energy","x":"Dimensionless time","y":"Energy","series":[series("Energy",rows,"time","energy")]}]
     if key=="thermal_two_fluid":
         rows=r["snapshots"]
         return [{"title":"Reduced temperature","x":"Dimensionless time","y":"Temperature","series":[series("T",rows,"time","temperature")]},
