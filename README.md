@@ -90,3 +90,7 @@ The [spatial rheology guide](docs/SPATIAL_RHEOLOGY.md) describes exact tensorial
 ## Phase XIII — phenomenological two-fluid reference
 
 The [two-fluid guide](docs/TWO_FLUID_REFERENCE.md) describes linear periodic normal and superfluid shear modes with fixed density fractions, viscous loss, isotropic drag and component kinetic energy budgets. No temperature calibration, HVBK vortex dynamics or empirical validation is claimed.
+
+## Phase XIV — advanced local research workspace
+
+Run `tect-fluid-lab --examples examples` to explore thirteen local analysis choices, computed charts, sampled 3D field slices and projected points. Optional `--study-bundle PATH` inspects local bundle fingerprints and recorded claim states without executing upstream code. See [workspace guide](docs/FLUID_WORKSPACE.md). No browser automation, full-volume isosurface rendering or empirical validation is claimed.
