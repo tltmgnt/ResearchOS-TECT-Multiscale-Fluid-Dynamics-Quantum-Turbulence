@@ -1,0 +1,27 @@
+{
+  "initial_temperature": 0.5,
+  "heat_capacity": 3,
+  "fraction_exponent": 2,
+  "normal_kinematic_viscosity": 0.08,
+  "drag": 0.18,
+  "dt": 0.01,
+  "steps": 50,
+  "sample_every": 10,
+  "modes": [
+    {
+      "k": 0,
+      "normal": 0.5,
+      "superfluid": -0.3
+    },
+    {
+      "k": 1,
+      "normal": 0.4,
+      "superfluid": 0.1
+    },
+    {
+      "k": 3,
+      "normal": -0.2,
+      "superfluid": 0.3
+    }
+  ]
+}
