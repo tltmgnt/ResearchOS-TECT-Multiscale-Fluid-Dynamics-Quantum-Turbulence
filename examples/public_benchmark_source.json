@@ -1,0 +1,26 @@
+{
+  "source_doi": "10.5061/dryad.xksn02vwk",
+  "title": "Creeping flows through confined arrays of cylinders",
+  "authors": [
+    "Sean Bohling",
+    "Sri Savya Tanikella",
+    "John Raimondi",
+    "Nathan Jones",
+    "Emilie Dressaire"
+  ],
+  "publisher": "Dryad",
+  "published": "2026-03-20",
+  "landing_page": "https://doi.org/10.5061/dryad.xksn02vwk",
+  "repository_license_policy": "CC0-1.0",
+  "license_policy_url": "https://datadryad.org/help/guides/best_practices",
+  "experiment": {
+    "filename": "Experimental_flowrates_Figure2.csv",
+    "download": "https://datadryad.org/downloads/file_stream/4665059"
+  },
+  "simulation": {
+    "filename": "Numerical_flowrates_5x5arrays_Comparison_with_experiments_Figure2.csv",
+    "download": "https://datadryad.org/downloads/file_stream/4665066"
+  },
+  "acquisition_status": "RAW_DOWNLOAD_NOT_VERIFIED",
+  "notes": "Catalog metadata only. No raw bytes, exact header mapping, SHA-256 or measured comparison results are included."
+}
