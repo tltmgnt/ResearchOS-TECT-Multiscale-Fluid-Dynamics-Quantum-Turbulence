@@ -6,7 +6,7 @@ from importlib.resources import files
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
-from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments, coupled_rheology
+from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments, coupled_rheology, thermal_two_fluid
 from .evidence_view import inspect_bundle
 from .cli import json_bytes, load_config, reject_duplicates, reject_constant, digest
 
@@ -26,7 +26,8 @@ CASES={
     "two_fluid":("Normal and superfluid reference","two_fluid_reference.json",two_fluid.analyze),
     "navier_stokes3d":("3D Navier–Stokes evolution","navier_stokes3d_reference.json",navier_stokes3d.evolve),
     "filaments":("Vortex filament dynamics","filament_reference.json",filaments.evolve),
-    "coupled_rheology":("Momentum-coupled viscoelastic flow","coupled_rheology_reference.json",coupled_rheology.evolve)}
+    "coupled_rheology":("Momentum-coupled viscoelastic flow","coupled_rheology_reference.json",coupled_rheology.evolve),
+    "thermal_two_fluid":("Thermal two-fluid reference","thermal_two_fluid_reference.json",thermal_two_fluid.evolve)}
 
 def catalog(root):
     root=Path(root)
@@ -59,6 +60,12 @@ def charts(key,r):
                  "series":[series("Normal difference",r["segments"],"end_time","mean_normal_stress_difference"),series("Shear RMS",r["segments"],"end_time","polymer_shear_stress_rms")]},
                 {"title":"Last segment stress power","x":"Wavenumber","y":"Squared stress",
                  "series":[series("Power",r["segments"][-1]["stress_power_spectrum"],"k","power")]}]
+    if key=="thermal_two_fluid":
+        rows=r["snapshots"]
+        return [{"title":"Reduced temperature","x":"Dimensionless time","y":"Temperature","series":[series("T",rows,"time","temperature")]},
+                {"title":"Density fractions","x":"Dimensionless time","y":"Fraction","series":[series(label,rows,"time",field) for label,field in (("Normal","normal_fraction"),("Superfluid","superfluid_fraction"))]},
+                {"title":"Kinetic and thermal energy","x":"Dimensionless time","y":"Energy relative to thermal baseline","series":[series(label,rows,"time",field) for label,field in (("Kinetic","kinetic_energy"),("Heat","thermal_energy_increase"),("Total","total_energy_relative_thermal_baseline"))]},
+                {"title":"Entropy production","x":"Dimensionless time","y":"Entropy increase","series":[series("Entropy",rows,"time","entropy_increase")]}]
     if key=="coupled_rheology":
         rows=r["snapshots"]
         return [{"title":"Kinetic and elastic energies","x":"Dimensionless time","y":"Energy","series":[series(label,rows,"time",field) for label,field in (("Kinetic","kinetic_energy"),("Elastic","elastic_free_energy"),("Total","total_energy"))]},
