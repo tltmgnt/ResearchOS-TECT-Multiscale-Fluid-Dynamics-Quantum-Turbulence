@@ -1,0 +1,36 @@
+{
+  "grid": 64,
+  "modes": [
+    {
+      "k": 1,
+      "amplitude": 0.6
+    },
+    {
+      "k": 2,
+      "amplitude": 0.2
+    }
+  ],
+  "segments": [
+    {
+      "duration": 1,
+      "scale": 1
+    },
+    {
+      "duration": 0.5,
+      "scale": -0.5
+    },
+    {
+      "duration": 1,
+      "scale": 0
+    }
+  ],
+  "relaxation_time": 0.8,
+  "polymer_viscosity": 0.9,
+  "solvent_viscosity": 0.2,
+  "carreau": {
+    "eta_zero": 1.2,
+    "eta_infinity": 0.15,
+    "time_scale": 1.5,
+    "index": 0.5
+  }
+}
