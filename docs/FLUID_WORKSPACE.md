@@ -28,3 +28,5 @@ Start with `tect-fluid-lab --examples examples --study-bundle PATH` to inspect a
 Tests cover local API, field preview shape and reference values, hash tampering and the real unified bundle inspection when upstream checkouts are available. Manual browser and accessibility testing remain outstanding.
 
 Phase XVI adds a fourteenth local analysis option for 3D Navier–Stokes evolution with time histories and instantaneous final shell transfer/flux charts. This does not add time-dependent volumetric rendering.
+
+Phase XVII adds a fifteenth local option with filament lengths, writhe and linking time histories. Full sampled centerline coordinates are available in report JSON; the workspace does not yet render a time-dependent filament animation.
