@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from tect_fluids.study import load_inputs, execute, write, verify, CASES
 from tect_fluids.evidence_view import inspect_bundle
+from tect_fluids.reproduction import audit
 
 EXAMPLES=Path(__file__).resolve().parents[1]/"examples"
 
@@ -41,5 +42,10 @@ class StudyTests(unittest.TestCase):
             self.assertEqual(len(inspected["cases"]),13)
             self.assertFalse(inspected["replay_performed"])
             self.assertTrue(inspected["recorded_replay_matches"])
+            reproduction=audit(out)
+            self.assertTrue(reproduction["all_selected_metrics_match"],reproduction["metrics"])
+            self.assertEqual(len(reproduction["metrics"]),19)
+            self.assertEqual(len(reproduction["not_assessed_cases"]),9)
+            self.assertFalse(reproduction["independent_reproduction"])
             (out/"summary.json").write_text("{}")
             self.assertFalse(verify(out,r,c))
