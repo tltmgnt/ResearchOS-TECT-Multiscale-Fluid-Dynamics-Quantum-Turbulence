@@ -5,6 +5,10 @@ permissions:
 jobs:
   study:
     runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,16 +34,8 @@ jobs:
       - run: python -m tect_fluids.study --remetheon upstream-remetheon --researchos upstream-researchos run --examples examples --output unified-run
       - run: python -m tect_fluids.reproduction unified-run --output reproduction-audit
       - run: python -m tect_fluids.ensemble run examples/ensemble_reference.json --output ensemble-run
-        env:
-          OMP_NUM_THREADS: '1'
-          OPENBLAS_NUM_THREADS: '1'
-          MKL_NUM_THREADS: '1'
       - run: python -m tect_fluids.campaign unified-run --output campaign-run
       - run: python -m tect_fluids.release qualify --study unified-run --ensemble ensemble-run --remetheon upstream-remetheon --researchos upstream-researchos --output qualification-run
-        env:
-          OMP_NUM_THREADS: '1'
-          OPENBLAS_NUM_THREADS: '1'
-          MKL_NUM_THREADS: '1'
       - uses: actions/upload-artifact@v4
         with:
           name: unified-fluid-reference-study
