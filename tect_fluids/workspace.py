@@ -6,7 +6,7 @@ from importlib.resources import files
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
-from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid
+from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d
 from .evidence_view import inspect_bundle
 from .cli import json_bytes, load_config, reject_duplicates, reject_constant, digest
 
@@ -23,7 +23,8 @@ CASES={
     "benchmark":("Dataset benchmark","benchmark_rotation.json",benchmarks.analyze),
     "multifractal":("Multifractal statistics","multifractal_reference.json",multifractal.analyze),
     "spatial_rheology":("Spatial viscoelastic shear","spatial_rheology_reference.json",spatial_rheology.analyze),
-    "two_fluid":("Normal and superfluid reference","two_fluid_reference.json",two_fluid.analyze)}
+    "two_fluid":("Normal and superfluid reference","two_fluid_reference.json",two_fluid.analyze),
+    "navier_stokes3d":("3D Navier–Stokes evolution","navier_stokes3d_reference.json",navier_stokes3d.evolve)}
 
 def catalog(root):
     root=Path(root)
@@ -56,6 +57,11 @@ def charts(key,r):
                  "series":[series("Normal difference",r["segments"],"end_time","mean_normal_stress_difference"),series("Shear RMS",r["segments"],"end_time","polymer_shear_stress_rms")]},
                 {"title":"Last segment stress power","x":"Wavenumber","y":"Squared stress",
                  "series":[series("Power",r["segments"][-1]["stress_power_spectrum"],"k","power")]}]
+    if key=="navier_stokes3d":
+        return [{"title":"3D kinetic energy","x":"Dimensionless time","y":"Energy","series":[series("Energy",r["snapshots"],"time","energy")]},
+                {"title":"Enstrophy and vortex stretching","x":"Dimensionless time","y":"Enstrophy","series":[series("Enstrophy",r["snapshots"],"time","enstrophy")]},
+                {"title":"Vortex stretching rate","x":"Dimensionless time","y":"Enstrophy production rate","series":[series("Stretching",r["snapshots"],"time","vortex_stretching")]},
+                {"title":"Final instantaneous shell transfer and flux","x":"Wavenumber","y":"Energy transfer rate","series":[series("Transfer",r["snapshots"][-1]["shells"],"k","nonlinear_transfer"),series("Outward flux",r["snapshots"][-1]["shells"],"k","outward_flux")]}]
     if key=="two_fluid":
         return [{"title":"Two-fluid kinetic energy","x":"Dimensionless time","y":"Dimensionless energy",
                  "series":[series(label,r["snapshots"],"time",field) for label,field in (("Normal","normal_energy"),("Superfluid","superfluid_energy"),("Total","total_kinetic_energy"))]},
