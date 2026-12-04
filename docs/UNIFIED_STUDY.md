@@ -36,3 +36,5 @@ Phase XVI adds a nonlinear periodic 3D Navier–Stokes case, increasing the unif
 Phase XVII adds regularized vortex filaments as the fifteenth unified case. Schema version 8 requires its matching revision for replay. Eleven cases remain outside the four-case separate reproduction audit.
 
 Phase XVIII adds the coupled Oldroyd-B reference as the sixteenth case. Schema version 9 requires its matching revision for replay. Twelve cases remain outside the four-case separate reproduction audit.
+
+Phase XIX adds a phenomenological thermal two-fluid reference as the seventeenth case. Schema version 10 requires its matching revision for replay. Thirteen cases remain outside the four-case separate reproduction audit.
