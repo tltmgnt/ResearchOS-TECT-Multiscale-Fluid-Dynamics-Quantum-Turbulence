@@ -1,0 +1,24 @@
+{
+  "normal_fraction": 0.35,
+  "normal_kinematic_viscosity": 0.08,
+  "drag": 0.15,
+  "duration": 3,
+  "steps": 30,
+  "modes": [
+    {
+      "k": 0,
+      "normal": 0.6,
+      "superfluid": -0.2
+    },
+    {
+      "k": 1,
+      "normal": 0.8,
+      "superfluid": 0.2
+    },
+    {
+      "k": 3,
+      "normal": -0.1,
+      "superfluid": 0.6
+    }
+  ]
+}
