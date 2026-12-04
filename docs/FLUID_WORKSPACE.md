@@ -32,3 +32,5 @@ Phase XVI adds a fourteenth local analysis option for 3D Navier–Stokes evoluti
 Phase XVII adds a fifteenth local option with filament lengths, writhe and linking time histories. Full sampled centerline coordinates are available in report JSON; the workspace does not yet render a time-dependent filament animation.
 
 Phase XVIII adds a sixteenth local option with kinetic and elastic energies, exchange/dissipation and conformation positivity charts for the bounded 2D Oldroyd-B solver.
+
+Phase XIX adds a seventeenth local analysis option with reduced temperature, density fractions, kinetic/thermal energy and entropy charts. These are dimensionless synthetic model outputs, not calibrated measurements.
