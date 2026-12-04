@@ -30,3 +30,5 @@ Tests cover local API, field preview shape and reference values, hash tampering 
 Phase XVI adds a fourteenth local analysis option for 3D Navier–Stokes evolution with time histories and instantaneous final shell transfer/flux charts. This does not add time-dependent volumetric rendering.
 
 Phase XVII adds a fifteenth local option with filament lengths, writhe and linking time histories. Full sampled centerline coordinates are available in report JSON; the workspace does not yet render a time-dependent filament animation.
+
+Phase XVIII adds a sixteenth local option with kinetic and elastic energies, exchange/dissipation and conformation positivity charts for the bounded 2D Oldroyd-B solver.
