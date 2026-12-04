@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from tect_fluids.study import load_inputs, execute, write, verify, CASES
+from tect_fluids.evidence_view import inspect_bundle
 
 EXAMPLES=Path(__file__).resolve().parents[1]/"examples"
 
@@ -36,5 +37,9 @@ class StudyTests(unittest.TestCase):
             self.assertTrue(all(v["state"]=="UNVERIFIED" for v in g["report"]["state"]["claims"].values()))
             self.assertTrue(all(v["result"]=="UNCERTAIN" and v["weight"]==0 for v in g["report"]["state"]["evidence"].values()))
             self.assertTrue(verify(out,r,c))
+            inspected=inspect_bundle(out)
+            self.assertEqual(len(inspected["cases"]),13)
+            self.assertFalse(inspected["replay_performed"])
+            self.assertTrue(inspected["recorded_replay_matches"])
             (out/"summary.json").write_text("{}")
             self.assertFalse(verify(out,r,c))
