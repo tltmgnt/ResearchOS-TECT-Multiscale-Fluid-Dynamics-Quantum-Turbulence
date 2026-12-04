@@ -38,3 +38,5 @@ Phase XVII adds regularized vortex filaments as the fifteenth unified case. Sche
 Phase XVIII adds the coupled Oldroyd-B reference as the sixteenth case. Schema version 9 requires its matching revision for replay. Twelve cases remain outside the four-case separate reproduction audit.
 
 Phase XIX adds a phenomenological thermal two-fluid reference as the seventeenth case. Schema version 10 requires its matching revision for replay. Thirteen cases remain outside the four-case separate reproduction audit.
+
+Phase XX adds the adaptive Fourier reference as the eighteenth case. Schema version 11 requires its matching revision for replay. Fourteen cases remain outside the separate four-case reproduction audit. Spatial threshold exhaustion remains a separate diagnostic rather than evidence of physical resolution.
