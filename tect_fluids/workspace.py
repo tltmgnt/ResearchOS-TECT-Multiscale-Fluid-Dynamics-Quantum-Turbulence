@@ -6,7 +6,7 @@ from importlib.resources import files
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
-from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments
+from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments, coupled_rheology
 from .evidence_view import inspect_bundle
 from .cli import json_bytes, load_config, reject_duplicates, reject_constant, digest
 
@@ -25,7 +25,8 @@ CASES={
     "spatial_rheology":("Spatial viscoelastic shear","spatial_rheology_reference.json",spatial_rheology.analyze),
     "two_fluid":("Normal and superfluid reference","two_fluid_reference.json",two_fluid.analyze),
     "navier_stokes3d":("3D Navier–Stokes evolution","navier_stokes3d_reference.json",navier_stokes3d.evolve),
-    "filaments":("Vortex filament dynamics","filament_reference.json",filaments.evolve)}
+    "filaments":("Vortex filament dynamics","filament_reference.json",filaments.evolve),
+    "coupled_rheology":("Momentum-coupled viscoelastic flow","coupled_rheology_reference.json",coupled_rheology.evolve)}
 
 def catalog(root):
     root=Path(root)
@@ -58,6 +59,11 @@ def charts(key,r):
                  "series":[series("Normal difference",r["segments"],"end_time","mean_normal_stress_difference"),series("Shear RMS",r["segments"],"end_time","polymer_shear_stress_rms")]},
                 {"title":"Last segment stress power","x":"Wavenumber","y":"Squared stress",
                  "series":[series("Power",r["segments"][-1]["stress_power_spectrum"],"k","power")]}]
+    if key=="coupled_rheology":
+        rows=r["snapshots"]
+        return [{"title":"Kinetic and elastic energies","x":"Dimensionless time","y":"Energy","series":[series(label,rows,"time",field) for label,field in (("Kinetic","kinetic_energy"),("Elastic","elastic_free_energy"),("Total","total_energy"))]},
+                {"title":"Energy exchange and dissipation","x":"Dimensionless time","y":"Energy rate","series":[series(label,rows,"time",field) for label,field in (("Elastic exchange","elastic_exchange_rate"),("Solvent loss","solvent_dissipation_rate"),("Polymer loss","polymer_relaxation_rate"))]},
+                {"title":"Conformation positivity","x":"Dimensionless time","y":"Minimum eigenvalue","series":[series("Minimum",rows,"time","minimum_conformation_eigenvalue")]}]
     if key=="filaments":
         rows=r["snapshots"]
         return [{"title":"Filament length","x":"Dimensionless time","y":"Length","series":[{"label":"Loop "+str(i+1),"points":[[s["time"],s["lengths"][i]] for s in rows]} for i in range(len(rows[0]["lengths"]))]},

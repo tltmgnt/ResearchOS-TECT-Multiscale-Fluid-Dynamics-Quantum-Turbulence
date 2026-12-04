@@ -34,3 +34,5 @@ Phase XIII adds the linear two-fluid shear reference. Checks cover modal evoluti
 Phase XVI adds a nonlinear periodic 3D Navier–Stokes case, increasing the unified inventory to fourteen. Schema version 7 requires its matching revision for replay. The separate reproduction audit covers four cases, with ten not assessed; no new external reproduction is asserted.
 
 Phase XVII adds regularized vortex filaments as the fifteenth unified case. Schema version 8 requires its matching revision for replay. Eleven cases remain outside the four-case separate reproduction audit.
+
+Phase XVIII adds the coupled Oldroyd-B reference as the sixteenth case. Schema version 9 requires its matching revision for replay. Twelve cases remain outside the four-case separate reproduction audit.

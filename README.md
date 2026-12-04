@@ -106,3 +106,7 @@ The [3D evolution guide](docs/NAVIER_STOKES_3D.md) describes bounded dealiased F
 ## Phase XVII — vortex filament dynamics and topology
 
 The [filament guide](docs/VORTEX_FILAMENTS.md) describes regularized Biot–Savart RK4 evolution, signed linking and writhe estimates, and bounded geometry/refinement checks. Unified study schema v8 contains fifteen cases; the external reproduction audit still covers its original four. No reconnection or certified knot invariants, physical core resolution, or empirical validation is established.
+
+## Phase XVIII — momentum-coupled viscoelastic flow
+
+The [coupled rheology guide](docs/COUPLED_RHEOLOGY.md) describes bounded periodic 2D Oldroyd-B evolution, stress feedback, tensor advection and elastic energy exchange. Unified study schema v9 contains sixteen cases. No general high-Weissenberg stability or empirical validation is claimed.
