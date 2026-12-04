@@ -1,0 +1,7 @@
+{
+  "model": "multiscale_snapshot",
+  "grid": 32,
+  "amplitude": 1,
+  "viscosity": 0.01,
+  "time": 0
+}
