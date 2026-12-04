@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments, coupled_rheology
+from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments, coupled_rheology, thermal_two_fluid
 from .cli import json_bytes, digest, load_config
 from .remetheon_bridge import crosscheck, UPSTREAM
 
@@ -27,7 +27,8 @@ CASES={
     "two_fluid":"two_fluid_reference.json",
     "navier_stokes3d":"navier_stokes3d_reference.json",
     "filaments":"filament_reference.json",
-    "coupled_rheology":"coupled_rheology_reference.json"}
+    "coupled_rheology":"coupled_rheology_reference.json",
+    "thermal_two_fluid":"thermal_two_fluid_reference.json"}
 SCOPES={
     "classical":"Analytic viscous reference consistency",
     "multiscale":"Prescribed velocity field spectral consistency",
@@ -44,7 +45,8 @@ SCOPES={
     "two_fluid":"Linear periodic two-fluid shear and drag energy exchange reference",
     "navier_stokes3d":"Bounded nonlinear 3D periodic incompressible evolution and discrete budgets",
     "filaments":"Regularized polygonal vortex evolution and approximate Gauss topology",
-    "coupled_rheology":"Bounded momentum-coupled 2D Oldroyd-B stress transport and energy exchange"}
+    "coupled_rheology":"Bounded momentum-coupled 2D Oldroyd-B stress transport and energy exchange",
+    "thermal_two_fluid":"Phenomenological thermal two-fluid energy and entropy balance"}
 
 def core_checkout(path):
     root=Path(path).resolve()
@@ -112,7 +114,8 @@ def execute(inputs,remetheon,core):
         "two_fluid":two_fluid.analyze(inputs["two_fluid"]),
         "navier_stokes3d":navier_stokes3d.evolve(inputs["navier_stokes3d"]),
         "filaments":filaments.evolve(inputs["filaments"]),
-        "coupled_rheology":coupled_rheology.evolve(inputs["coupled_rheology"])}
+        "coupled_rheology":coupled_rheology.evolve(inputs["coupled_rheology"]),
+        "thermal_two_fluid":thermal_two_fluid.evolve(inputs["thermal_two_fluid"])}
     # Processing without a model check is not promoted to a pass.
     summaries={}
     for key,r in reports.items():
@@ -141,7 +144,7 @@ def execute(inputs,remetheon,core):
     p=subprocess.run([sys.executable,"-I","-c",WORKER,str(root)],input=json.dumps({"operations":operations}),
                      capture_output=True,text=True,check=True,timeout=30)
     governance=json.loads(p.stdout)
-    summary={"schema_version":9,"cases":summaries,"remetheon_revision":UPSTREAM,
+    summary={"schema_version":10,"cases":summaries,"remetheon_revision":UPSTREAM,
              "researchos_revision":CORE_REVISION,"tect_runtime_connected":True,
              "tect_replay_matches":governance["replay_matches"],
              "all_available_software_checks_passed":all(s["software_status"]!="FAIL" for s in summaries.values()),
