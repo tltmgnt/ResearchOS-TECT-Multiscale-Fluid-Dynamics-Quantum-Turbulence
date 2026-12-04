@@ -1,0 +1,8 @@
+{
+  "initial_field": "taylor_green",
+  "grid": 16,
+  "viscosity": 0.05,
+  "dt": 0.01,
+  "steps": 20,
+  "sample_every": 5
+}
