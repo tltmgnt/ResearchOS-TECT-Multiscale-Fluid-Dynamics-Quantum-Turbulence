@@ -65,7 +65,7 @@ The [quantum workflow](docs/QUANTUM_FLUID.md) implements a bounded periodic defo
 
 ## Unified fluid reference study and governance
 
-The [unified study guide](docs/UNIFIED_STUDY.md) connects twelve scoped reference analyses to actual pinned REMETHEON and canonical ResearchOS/TECT replay. Claims remain UNVERIFIED; the workflow does not establish empirical validation or physical coupling across models.
+The [unified study guide](docs/UNIFIED_STUDY.md) connects thirteen scoped reference analyses to actual pinned REMETHEON and canonical ResearchOS/TECT replay. Claims remain UNVERIFIED; the workflow does not establish empirical validation or physical coupling across models.
 
 ## TECT Fluid Lab — local browser app
 
@@ -86,3 +86,7 @@ The [multifractal statistics guide](docs/MULTIFRACTAL_STATISTICS.md) describes e
 ## Phase XII — spatial non-Newtonian and viscoelastic references
 
 The [spatial rheology guide](docs/SPATIAL_RHEOLOGY.md) describes exact tensorial Oldroyd-B conformation in prescribed periodic parallel shear, independent Carreau response, energy and stress power diagnostics, and deterministic replay. No general coupled CFD or empirical validation is claimed.
+
+## Phase XIII — phenomenological two-fluid reference
+
+The [two-fluid guide](docs/TWO_FLUID_REFERENCE.md) describes linear periodic normal and superfluid shear modes with fixed density fractions, viscous loss, isotropic drag and component kinetic energy budgets. No temperature calibration, HVBK vortex dynamics or empirical validation is claimed.
