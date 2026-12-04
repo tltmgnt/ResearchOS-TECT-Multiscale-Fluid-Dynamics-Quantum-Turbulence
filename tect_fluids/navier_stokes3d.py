@@ -108,15 +108,17 @@ class Periodic3D:
                 "shells":[{"k":i,"energy":float(e),"nonlinear_transfer":float(t),"outward_flux":float(f)}
                           for i,(e,t,f) in enumerate(zip(shell_E,shell_T,flux))]}
 
-def solve(config):
+def solve(config, *, observer=None):
     c=validate(config)
     model=Periodic3D(c["grid"],c["viscosity"],c["dt"])
     u0=model.initial(c["initial_field"]);u=u0.copy()
     initial=model.quantities(u0);integrated=np.zeros(3)
     with np.errstate(over="raise",invalid="raise",divide="raise"):
         rows=[model.snapshot(u,0.,integrated,initial)]
+        if observer is not None:observer(model,u,0.)
         for step in range(1,c["steps"]+1):
             u,rate=model.step(u);integrated+=rate
+            if observer is not None:observer(model,u,step*c["dt"])
             if step%c["sample_every"]==0:
                 rows.append(model.snapshot(u,step*c["dt"],integrated,initial))
     checks={"energy_balance":all(abs(r["energy_balance_residual"])<1e-6 for r in rows),
