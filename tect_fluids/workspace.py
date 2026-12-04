@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from . import models, measurements, geometry, evolution, rheology, quantum, spatial, benchmarks, multifractal, spatial_rheology, two_fluid, navier_stokes3d, filaments, coupled_rheology, thermal_two_fluid, adaptive
 from .evidence_view import inspect_bundle
+from .visualization import Capture
 from .cli import json_bytes, load_config, reject_duplicates, reject_constant, digest
 
 CASES={
@@ -126,19 +127,29 @@ def analyze_request(request,fixtures):
     if "measurement" in request and key not in ("measurement","geometry"):
         raise ValueError("measurement upload only supported for measurement or geometry")
     config=copy.deepcopy(request["measurement"] if "measurement" in request else fixtures[key])
-    report=spatial.analyze(config,include_field=True) if key=="spatial" else CASES[key][2](config)
+    preview=None
+    if key in ("navier_stokes3d","adaptive"):
+        duration=config["duration"] if key=="adaptive" else config["steps"]*config["dt"]
+        capture=Capture(duration)
+        solver=adaptive.solve if key=="adaptive" else navier_stokes3d.solve
+        report,_=solver(config,observer=capture)
+        preview=capture.report()
+    else:
+        report=spatial.analyze(config,include_field=True) if key=="spatial" else CASES[key][2](config)
     passed=report.get("software_checks_passed")
-    return {"schema_version":1,"case":key,"title":CASES[key][0],
+    return {"schema_version":2,"case":key,"title":CASES[key][0],
             "software_status":"PASS" if passed is True else "FAIL" if passed is False else "NOT_ASSESSED",
             "claim_state":"UNVERIFIED","empirical_validation":False,
             "input":config,"input_sha256":digest(json_bytes(config)),
             "report":report,"report_sha256":digest(json_bytes(report)),
-            "charts":charts(key,report)}
+            "charts":charts(key,report),
+            **({"visualization":preview,"visualization_sha256":digest(json_bytes(preview))} if preview is not None else {})}
 
 def handler(fixtures,evidence=None):
     assets=files("tect_fluids").joinpath("workspace_assets")
     routes={"/":("index.html","text/html; charset=utf-8"),
             "/app.js":("app.js","text/javascript; charset=utf-8"),
+            "/volume.js":("volume.js","text/javascript; charset=utf-8"),
             "/style.css":("style.css","text/css; charset=utf-8")}
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
